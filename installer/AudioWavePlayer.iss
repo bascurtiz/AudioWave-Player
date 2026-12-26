@@ -33,16 +33,15 @@ Compression=lzma2/ultra64
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
 WizardStyle=modern
+ShowLanguageDialog=no
 CloseApplications=yes
 RestartApplications=no
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
-Name: "dutch"; MessagesFile: "compiler:Languages\Dutch.isl"
 
 [CustomMessages]
 english.AssocTask=Register Windows audio file associations & color-coded icons (FLAC, MP3, WAV, M4A, OGG...)
-dutch.AssocTask=Windows-bestandskoppelingen & gekleurde iconen registreren (FLAC, MP3, WAV, M4A, OGG...)
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"

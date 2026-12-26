@@ -77,15 +77,15 @@ public sealed class AudioFileItem : INotifyPropertyChanged
     public SolidColorBrush FormatBrush => GetFormatBrush(Format);
 
     /// <summary>
-    /// Uses the exact Windows Explorer Details-view 16x16 Shell icon for this audio file's extension,
-    /// falling back to the bundled Assets\FileIcons\*.ico if Shell lookup fails.
+    /// Uses AudioWave Player's bundled color-coded Assets\FileIcons\*.ico icons (64x64 high-DPI frame)
+    /// for audio formats, falling back to native Windows Explorer Shell icons for archives, video, and other files.
     /// </summary>
-    public ImageSource? FormatIcon => ShellIconService.GetFileIconForExtension(Format) ?? GetFormatIcon(Format);
+    public ImageSource? FormatIcon => GetFormatIcon(Format) ?? ShellIconService.GetFileIconForExtension(Format);
 
     public static ImageSource? GetFormatIcon(string formatOrExt) =>
         FormatIcons.GetOrAdd(formatOrExt ?? "", static key =>
         {
-            var ext = key.TrimStart('.').ToLowerInvariant();
+            var ext = key.Trim().TrimStart('.').ToLowerInvariant();
             if (string.IsNullOrWhiteSpace(ext))
             {
                 return null;
@@ -101,9 +101,10 @@ public sealed class AudioFileItem : INotifyPropertyChanged
             {
                 using var stream = File.OpenRead(icoPath);
                 var decoder = new IconBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-                // Prefer exact 16x16 native small-icon frame (pixel-crisp like Explorer Details view)
+                // Prefer the crisp 64x64 frame (dark charcoal + glowing waveform + format label) so high-quality
+                // downscaling stays razor-sharp across 100%-200% Windows DPI scaling.
                 var bestFrame = decoder.Frames
-                    .OrderBy(f => Math.Abs(f.PixelWidth - 16))
+                    .OrderBy(f => Math.Abs(f.PixelWidth - 64))
                     .FirstOrDefault();
                 if (bestFrame is null)
                 {

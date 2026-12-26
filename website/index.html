@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AudioWave Player — Waveform-first audio player, analyzer, and sample browser</title>
+  <meta name="description" content="Waveform-first audio player, analyzer, and sample browser for Windows (.NET 8 / WPF) — Resonic Pro inspired with RX-style spectrogram, Rubber Band v3 pitch shifting, A/B comparison, and EBU R128 metering." />
+  <meta name="theme-color" content="#FF7A3D" />
+  <link rel="canonical" href="https://audiowave.x10.mx/" />
+
+  <!-- Open Graph (WhatsApp, Telegram, Discord, Facebook, LinkedIn) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AudioWave Player" />
+  <meta property="og:url" content="https://audiowave.x10.mx/" />
+  <meta property="og:title" content="AudioWave Player — Waveform-first audio player, analyzer, and sample browser" />
+  <meta property="og:description" content="Waveform-first audio player, analyzer, and sample browser for Windows (.NET 8 / WPF) with RX-style spectrogram, Rubber Band v3 pitch shifting, A/B loudness-matched comparison, and EBU R128 metering." />
+  <meta property="og:image" content="https://audiowave.x10.mx/assets/og-image.jpg" />
+  <meta property="og:image:secure_url" content="https://audiowave.x10.mx/assets/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AudioWave Player — Waveform-first audio player, analyzer, and sample browser showing dual stereo waveform, RX-style thermal spectrogram, EBU R128 VU meters, and tracklist." />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AudioWave Player — Waveform-first audio player, analyzer, and sample browser" />
+  <meta name="twitter:description" content="Waveform-first audio player, analyzer, and sample browser for Windows (.NET 8 / WPF) with RX-style spectrogram, Rubber Band v3 pitch shifting, A/B comparison, and EBU R128 metering." />
+  <meta name="twitter:image" content="https://audiowave.x10.mx/assets/og-image.jpg" />
+  <meta name="twitter:image:alt" content="AudioWave Player — Waveform-first audio player, analyzer, and sample browser." />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" href="assets/app.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR (AudioWave TopBar DNA) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="AudioWave Player Home">
+        <img src="assets/app.png" alt="AudioWave Player icon" class="brand-icon" width="28" height="28" />
+        <span class="brand-name">AudioWave Player</span>
+        <span class="version-pill" id="nav-version">v1.0.0</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#studio-preview">Interactive GUI</a>
+        <a href="#features">Features</a>
+        <a href="#formats">Formats</a>
+        <a href="#shortcuts">Shortcuts</a>
+        <a href="#download">Download</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" id="theme-toggle" title="Toggle Dark / Light theme" aria-label="Toggle Dark or Light theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+        <a href="https://github.com/bascurtiz/AudioWave-Player" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm github-nav-btn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <span>GitHub</span>
+          <span class="gh-stars mono" id="nav-stars" hidden>★ 0</span>
+        </a>
+        <a href="https://github.com/bascurtiz/AudioWave-Player/releases/download/v1.0.0/AudioWavePlayer-Setup-1.0.0-win-x64.exe" class="btn btn-accent btn-sm js-download-link">
+          <span>Download</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container">
+        <div class="hero-header">
+          <div class="hero-kicker">
+            <span class="status-dot"></span>
+            <span class="mono">WINDOWS x64 · .NET 8 / WPF NATIVE · OPEN SOURCE</span>
+          </div>
+          <h1 class="hero-title">
+            Waveform-first audio player,<br />analyzer, and sample browser.
+          </h1>
+          <p class="hero-subtitle">
+            Resonic Pro inspired native Windows (.NET 8 / WPF) studio app with RX-style spectrogram, Rubber Band v3 pitch shifting, loudness-matched A/B comparison, and EBU R128 metering.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="https://github.com/bascurtiz/AudioWave-Player/releases/download/v1.0.0/AudioWavePlayer-Setup-1.0.0-win-x64.exe" class="btn btn-accent btn-lg js-download-link">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download for Windows</span>
+            </a>
+            <a href="https://github.com/bascurtiz/AudioWave-Player" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+              </svg>
+              <span>View Source on GitHub</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE STUDIO WINDOW SHOWCASE -->
+        <div class="studio-stage" id="studio-preview">
+          <div class="stage-bar">
+            <div class="stage-tabs" role="tablist" aria-label="Preview mode">
+              <button class="stage-tab active" id="mode-interactive" role="tab" aria-selected="true">
+                <span class="live-dot"></span>
+                <span>Interactive GUI Demo</span>
+              </button>
+              <button class="stage-tab" id="mode-screenshot" role="tab" aria-selected="false">
+                <span>Native Windows Screenshot</span>
+              </button>
+            </div>
+            <div class="stage-hints mono">
+              Try clicking the waveform, dragging Wave↔Spec, pressing A/B, or cycling Analyzer (F12)
+            </div>
+          </div>
+
+          <!-- LIVE INTERACTIVE AUDIOWAVE PLAYER REPLICA -->
+          <div class="aw-window" id="interactive-gui" aria-label="Interactive AudioWave Player interface preview">
+            <!-- Native Titlebar -->
+            <div class="aw-titlebar">
+              <div class="aw-titlebar-left">
+                <img src="assets/app.png" alt="" width="15" height="15" class="aw-titlebar-icon" />
+                <span>AudioWave Player</span>
+              </div>
+              <div class="aw-win-controls" aria-hidden="true">
+                <span>&#x2013;</span>
+                <span>&#x25A1;</span>
+                <span>&#x00D7;</span>
+              </div>
+            </div>
+
+            <!-- Track Info & Action Toolbar -->
+            <div class="aw-topbar">
+              <div class="aw-track-header">
+                <div class="aw-track-line1">
+                  <span class="aw-status mono" id="aw-play-status">PLAYING</span>
+                  <span class="aw-track-title" id="aw-track-title">Afrojack - Wish You Were Here (Acapella) (InstVoc-Duo-v2)</span>
+                  <span class="aw-format-badge mono" id="aw-format-badge" style="background:#2E9E47;">FLAC</span>
+                  <span class="aw-track-dur mono" id="aw-track-dur">2:57.147</span>
+                </div>
+                <div class="aw-track-line2 mono" id="aw-track-meta">
+                  44100 Hz · Stereo · Lossless · 665 kbps
+                </div>
+              </div>
+
+              <div class="aw-top-actions">
+                <button class="aw-btn aw-btn-icon" id="aw-fav-btn" title="Toggle Favorite">☆</button>
+                <div class="aw-ab-group" role="group" aria-label="A/B Comparison">
+                  <button class="aw-btn aw-ab-btn active" id="aw-slot-a" title="Compare Slot A">A</button>
+                  <button class="aw-btn aw-ab-btn" id="aw-slot-b" title="Compare Slot B">B</button>
+                  <button class="aw-btn aw-ab-swap" id="aw-slot-swap" title="Switch seamlessly between A & B (Key: B)">A↔B</button>
+                </div>
+                <label class="aw-checkbox" title="Highlight silence regions directly on the waveform">
+                  <input type="checkbox" id="aw-silence-toggle" checked />
+                  <span class="aw-check-box"></span>
+                  <span>Silence</span>
+                </label>
+                <button class="aw-btn" id="aw-add-marker" title="Add cue marker at playhead (Key: M)">+ Marker (M)</button>
+                <button class="aw-btn aw-hide-sm" id="aw-shortcuts-btn" title="Open keyboard shortcuts (Key: F1)">Shortcuts</button>
+                <button class="aw-btn aw-theme-mini" id="aw-gui-theme" title="Toggle Dark / Light GUI theme" aria-label="Toggle GUI Theme">☾</button>
+              </div>
+            </div>
+
+            <!-- MAIN VISUALIZATION + VU METER ROW -->
+            <div class="aw-vis-row">
+              <div class="aw-vis-left">
+                <!-- Canvas viewport (Waveform+Spec / Freq Analyzer / Sound Field) -->
+                <div class="aw-canvas-wrap" id="aw-canvas-wrap">
+                  <canvas id="aw-main-canvas"></canvas>
+                  <div class="aw-canvas-overlay-badge mono" id="aw-analyzer-badge" hidden>
+                    FREQ ANALYZER · LOG · Drag to isolate band (48 dB/oct)
+                  </div>
+                  <div class="aw-soundfield-modes" id="aw-sf-modes" hidden>
+                    <button class="aw-mini-pill active" data-sf="polar-sample">Polar Sample</button>
+                    <button class="aw-mini-pill" data-sf="polar-level">Polar Level</button>
+                    <button class="aw-mini-pill" data-sf="lissajous">Lissajous</button>
+                  </div>
+                </div>
+
+                <!-- Waveform / Spectrogram / Zoom Control Strip -->
+                <div class="aw-wave-controls">
+                  <div class="aw-wave-controls-left">
+                    <button class="aw-mini-btn" id="aw-mode-wave">Wave</button>
+                    <input type="range" class="aw-slider aw-mix-slider" id="aw-spec-mix" min="0" max="100" value="50" aria-label="Waveform to Spectrogram crossfade" />
+                    <button class="aw-mini-btn" id="aw-mode-spec">Spec</button>
+                    <button class="aw-mini-btn mono" id="aw-mode-both">Both 50%</button>
+                    <button class="aw-mini-btn mono" id="aw-scale-toggle" title="Toggle Linear (0 Hz–Nyquist) / Logarithmic scale">Lin</button>
+                  </div>
+
+                  <div class="aw-wave-controls-right">
+                    <span class="aw-label mono">ZOOM</span>
+                    <button class="aw-mini-btn mono" id="aw-zoom-out" title="Zoom out (-)">-</button>
+                    <button class="aw-mini-btn mono aw-zoom-val" id="aw-zoom-reset" title="Reset zoom (0)">100%</button>
+                    <button class="aw-mini-btn mono" id="aw-zoom-in" title="Zoom in (+)">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- STEREO PEAK / RMS / LUFS VU METER -->
+              <div class="aw-vu-panel">
+                <div class="aw-vu-canvas-wrap" title="Click top to reset Peak Hold & Clip indicators">
+                  <canvas id="aw-vu-canvas"></canvas>
+                </div>
+                <div class="aw-lufs-readout mono" id="aw-lufs-live">-13.3 LUFS</div>
+                <button class="aw-btn aw-analyzer-btn" id="aw-analyzer-cycle" title="Cycle Waveform → Freq: Log → Freq: Lin → Sound Field (F12)">
+                  <span id="aw-analyzer-label">Analyzer</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- LOWER 3-PANE BROWSER + INSPECTOR -->
+            <div class="aw-lower-grid">
+              <!-- Pane 1: Folder Tree -->
+              <div class="aw-pane aw-folders-pane">
+                <div class="aw-pane-bar">
+                  <span class="aw-label mono">RECENT</span>
+                  <div class="aw-path-box mono" id="aw-current-path">C:\Users\user\Music</div>
+                </div>
+                <ul class="aw-tree" id="aw-folder-tree">
+                  <li class="aw-tree-item active" data-folder="all">
+                    <span class="folder-glyph">📂</span><span>Music (All)</span>
+                  </li>
+                  <li class="aw-tree-item" data-folder="acapellas">
+                    <span class="folder-glyph">📁</span><span>Acapellas &amp; Stems</span>
+                  </li>
+                  <li class="aw-tree-item" data-folder="masters">
+                    <span class="folder-glyph">📁</span><span>Masters 24-bit</span>
+                  </li>
+                  <li class="aw-tree-item" data-folder="samples">
+                    <span class="folder-glyph">📁</span><span>Drum Breaks.zip</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Pane 2: Filterable Metadata Tracklist -->
+              <div class="aw-pane aw-tracks-pane">
+                <div class="aw-pane-bar aw-filter-bar">
+                  <input type="text" class="aw-filter-input" id="aw-track-filter" placeholder="Filter filename or any tag (e.g. lossless, sdr, flac, vocal)..." aria-label="Filter tracklist" />
+                  <span class="aw-file-count mono" id="aw-file-count">6 files</span>
+                </div>
+                <div class="aw-table-wrap">
+                  <table class="aw-table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Ext</th>
+                        <th>Duration</th>
+                        <th>Hz</th>
+                        <th>SDR</th>
+                        <th>Compression</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aw-track-tbody">
+                      <!-- Populated by app.js -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Pane 3: INSPECT / MARKERS / FAV / BATCH Dock -->
+              <div class="aw-pane aw-inspector-pane">
+                <div class="aw-dock-tabs" role="tablist">
+                  <button class="aw-dock-tab active" data-dock="inspect">INSPECT</button>
+                  <button class="aw-dock-tab" data-dock="markers">MARKERS <span class="mono" id="aw-marker-count">(2)</span></button>
+                  <button class="aw-dock-tab" data-dock="fav">FAV</button>
+                  <button class="aw-dock-tab" data-dock="batch">BATCH</button>
+                </div>
+                <div class="aw-dock-body" id="aw-dock-body">
+                  <!-- Populated by app.js -->
+                </div>
+              </div>
+            </div>
+
+            <!-- BOTTOM TRANSPORT & DSP STRIP -->
+            <div class="aw-bottom-bar">
+              <div class="aw-transport">
+                <button class="aw-tbtn" id="aw-loop-btn" title="Toggle loop (L)">↻</button>
+                <button class="aw-tbtn" id="aw-prev-btn" title="Previous track">⏮</button>
+                <button class="aw-tbtn aw-tbtn-play" id="aw-play-btn" title="Play / Pause (Space)">⏸</button>
+                <button class="aw-tbtn" id="aw-next-btn" title="Next track">⏭</button>
+                <button class="aw-tbtn" id="aw-stop-btn" title="Stop">⏹</button>
+                <div class="aw-timecode mono">
+                  <span class="aw-time-now" id="aw-time-now">2:04.424</span>
+                  <span class="aw-time-sep">/</span>
+                  <span class="aw-time-total" id="aw-time-total">2:57.147</span>
+                </div>
+              </div>
+
+              <div class="aw-dsp-strip">
+                <span class="aw-label mono">PITCH</span>
+                <label class="aw-checkbox" title="Rubber Band v3 Studio Tempo-Lock">
+                  <input type="checkbox" id="aw-tempo-lock" checked />
+                  <span class="aw-check-box"></span>
+                  <span>Lock</span>
+                </label>
+                <input type="range" class="aw-slider aw-pitch-slider" id="aw-pitch-slider" min="-12" max="12" step="1" value="0" aria-label="Pitch shift in semitones" />
+                <button class="aw-mini-btn mono aw-pitch-readout" id="aw-pitch-reset" title="Click to reset pitch">1.00x (0st)</button>
+
+                <div class="aw-fine-wrap" title="Drag up/down or scroll to fine-tune ±50 cents (Double-click to reset)">
+                  <span class="aw-label mono">FINE</span>
+                  <canvas id="aw-knob-canvas" width="24" height="24" class="aw-knob-canvas"></canvas>
+                  <span class="mono aw-cents-readout" id="aw-cents-readout">0ct</span>
+                </div>
+
+                <button class="aw-mini-btn mono" id="aw-norm-btn" title="Auto-Normalize to -14 LUFS (Key: N)">Norm</button>
+                <button class="aw-mini-btn mono" id="aw-monitor-btn" title="Cycle Studio Monitoring mode (Alt+M for Mono)">MONITOR: Stereo</button>
+                <div class="aw-vol-wrap">
+                  <span class="aw-vol-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                  </span>
+                  <div class="aw-vol-bar" id="aw-vol-bar" title="Volume">
+                    <div class="aw-vol-fill" id="aw-vol-fill" style="width: 80%"></div>
+                    <span class="aw-vol-text mono" id="aw-vol-text">80</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- REAL NATIVE SCREENSHOT VIEW -->
+          <div class="screenshot-frame" id="screenshot-view" hidden>
+            <img src="assets/screenshot.png" alt="AudioWave Player running natively on Windows with dual stereo waveform, RX spectrogram, EBU R128 VU meter, metadata browser, and inspector" class="real-screenshot-img" />
+            <div class="screenshot-caption">
+              <span class="mono">AudioWave Player v1.0.0 — Native Windows (.NET 8 / WPF)</span>
+              <a href="assets/screenshot.png" target="_blank" rel="noopener noreferrer" class="mono">Open full resolution ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNIQUE & STANDOUT FEATURES -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-eyebrow mono">STUDIO ENGINE</div>
+          <h2 class="section-title">Built for critical listening, sound design &amp; fast library digging.</h2>
+          <p class="section-desc">
+            Every visualization, DSP processor, and browser workflow is engineered in native C# and .NET 8 WPF for instant cold startup and zero-compromise studio diagnostics.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="feature-card feature-wide">
+            <div class="feature-top">
+              <span class="feature-tag mono">WAVE ↔ SPEC · 128× ZOOM</span>
+              <span class="feature-accent-line"></span>
+            </div>
+            <h3>RX-Style Waveform ↔ Spectrogram Crossfade</h3>
+            <p>
+              Smoothly crossfade between crisp dual-channel waveform and an iZotope RX-inspired warm thermal spectrogram with Linear (0 Hz – Nyquist for instant lossless cutoff inspection) and Logarithmic scales. Adaptive HD zoomed STFT renders up to 128× horizontal zoom on demand.
+            </p>
+            <div class="feature-pills mono">
+              <span>Linear &amp; Log Axis</span>
+              <span>Radix-2 FFT</span>
+              <span>Silence Highlighting</span>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="feature-tag mono">48 dB/OCT BUTTERWORTH</span>
+            </div>
+            <h3>Interactive Frequency Band Solo</h3>
+            <p>
+              Drag directly across the Frequency Analyzer to solo and inspect any frequency range with a razor-sharp 48 dB/oct Butterworth filter, up to +36 dB make-up boost, and a built-in safety limiter.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="feature-tag mono">RUBBER BAND V3 · R3 FINER</span>
+            </div>
+            <h3>Studio Tempo-Lock Pitch Shifting</h3>
+            <p>
+              Real-time varispeed or studio-grade Tempo-Lock pitch shifting powered by Rubber Band v3, complete with Formant Preservation and a ±50 cents precision rotary fine-tune knob.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="feature-tag mono">SLOT A ↔ B · -14 LUFS</span>
+            </div>
+            <h3>Synchronized A/B Track Comparison</h3>
+            <p>
+              Drag &amp; drop files straight from Windows Explorer onto Slot A or B and switch seamlessly with <kbd>B</kbd>. Auto-Normalize (<kbd>N</kbd>) matches loudness to -14 LUFS for honest mix and master comparisons.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="feature-tag mono">EBU R128 · POLAR · LISSAJOUS</span>
+            </div>
+            <h3>Sound Field &amp; True Peak Metering</h3>
+            <p>
+              Real-time stereo Sound Field visualizer (Polar Sample, Polar Level, Lissajous) with Phase Correlation (+1 / 0 / -1) and L/R Balance, paired with Integrated LUFS, Short-Term LUFS, and 4× oversampled True Peak (dBTP).
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="feature-tag mono">STEREO · M/S · 5.1 / 7.1</span>
+            </div>
+            <h3>Studio Monitoring &amp; Multichannel</h3>
+            <p>
+              Instant Stereo, Mono, Mid, Side, Left, Right, Swap L/R, and Dim -12 dB monitoring. Full 5.1 / 7.1 (up to 8ch) playback with expanding multichannel VU meters and per-channel Mute / Solo.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="feature-tag mono">SDR · BPM · KEY · TXXX · BWF</span>
+            </div>
+            <h3>Automatic Custom Metadata Discovery</h3>
+            <p>
+              Automatically discovers all standard and custom tags (SDR, Compression, BPM, Key, Vorbis, TXXX, BWF) and turns them into sortable, resizable, persistent columns with instant multi-term filtering (<kbd>Ctrl+F</kbd>).
+            </p>
+          </article>
+
+          <article class="feature-card feature-wide">
+            <div class="feature-top">
+              <span class="feature-tag mono">WAV SLICING · ARCHIVES · VIDEO · MIDI</span>
+            </div>
+            <h3>Sample Slicing, Archive Digging &amp; Batch Workflow</h3>
+            <p>
+              Select any region to export WAV slices or drag slices directly into your DAW. Drop cue markers (<kbd>M</kbd>) with embedded WAV cue chunk support and 1-click multi-slice export. Play audio directly inside ZIP / RAR / 7z archives, extract video audio (MP4/MKV/MOV/WebM), preview polyphonic MIDI, and sort into Batch Target folders.
+            </p>
+            <div class="feature-pills mono">
+              <span>Direct DAW Drag-Out</span>
+              <span>WAV Cue Chunks</span>
+              <span>ZIP / RAR / 7z Playback</span>
+              <span>Batch Copy / Move</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUPPORTED FORMATS & NATIVE ARCHITECTURE -->
+    <section class="section section-alt" id="formats">
+      <div class="container">
+        <div class="formats-layout">
+          <div class="formats-left">
+            <div class="section-eyebrow mono">FORMAT MATRIX &amp; AUDIO ENGINE</div>
+            <h2 class="section-title">Color-coded format clarity. Zero codec guesswork.</h2>
+            <p class="section-desc">
+              Native Windows Explorer 16×16 icons paired with AudioWave Player's color-coded format badges and per-user Windows File Associations (no admin required). Powered by FFmpeg, SharpCompress, NAudio, and an asynchronous 1-second read-ahead buffer.
+            </p>
+
+            <div class="format-badges-grid">
+              <span class="fmt-pill" style="--fmt-color:#2E9E47"><img src="assets/file-icons/flac.png" alt="" class="fmt-icon" width="18" height="18" /><b>FLAC</b> Lossless</span>
+              <span class="fmt-pill" style="--fmt-color:#1E88E5"><img src="assets/file-icons/wav.png" alt="" class="fmt-icon" width="18" height="18" /><b>WAV</b> PCM / BWF</span>
+              <span class="fmt-pill" style="--fmt-color:#E53935"><img src="assets/file-icons/mp3.png" alt="" class="fmt-icon" width="18" height="18" /><b>MP3</b> MPEG</span>
+              <span class="fmt-pill" style="--fmt-color:#FB8C00"><img src="assets/file-icons/m4a.png" alt="" class="fmt-icon" width="18" height="18" /><b>M4A</b> ALAC / AAC</span>
+              <span class="fmt-pill" style="--fmt-color:#8E24AA"><img src="assets/file-icons/ogg.png" alt="" class="fmt-icon" width="18" height="18" /><b>OGG</b> Vorbis</span>
+              <span class="fmt-pill" style="--fmt-color:#00897B"><img src="assets/file-icons/opus.png" alt="" class="fmt-icon" width="18" height="18" /><b>OPUS</b> Low-Latency</span>
+              <span class="fmt-pill" style="--fmt-color:#F4511E"><img src="assets/file-icons/aac.png" alt="" class="fmt-icon" width="18" height="18" /><b>AAC</b> ADTS</span>
+              <span class="fmt-pill" style="--fmt-color:#3949AB"><img src="assets/file-icons/aiff.png" alt="" class="fmt-icon" width="18" height="18" /><b>AIFF</b> PCM</span>
+              <span class="fmt-pill" style="--fmt-color:#D81B60"><img src="assets/file-icons/wma.png" alt="" class="fmt-icon" width="18" height="18" /><b>WMA</b> Windows</span>
+              <span class="fmt-pill" style="--fmt-color:#FF7A3D"><b>MP4 · MKV · MOV · WebM</b> Video Audio</span>
+              <span class="fmt-pill" style="--fmt-color:#7C9DC4"><b>ZIP · RAR · 7z</b> Direct Archive</span>
+              <span class="fmt-pill" style="--fmt-color:#58CE66"><b>MID / MIDI</b> Polyphonic Preview</span>
+            </div>
+          </div>
+
+          <div class="formats-right">
+            <div class="engine-spec-card">
+              <div class="spec-row">
+                <span class="spec-key mono">AUDIO OUTPUTS</span>
+                <span class="spec-val">WASAPI Shared · WASAPI Exclusive · WaveOut</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key mono">PLAYBACK BUFFER</span>
+                <span class="spec-val">Glitch-free 1s asynchronous read-ahead buffer</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key mono">COLD STARTUP</span>
+                <span class="spec-val">.NET 8 Native WPF · Multicore JIT + ReadyToRun</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key mono">DESKTOP INTEGRATION</span>
+                <span class="spec-val">Per-user File Associations · Taskbar Media Controls</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key mono">THEMES &amp; UPDATES</span>
+                <span class="spec-val">Dark &amp; Light Themes · GitHub Release Update Checker</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key mono">WORKFLOW EXTRAS</span>
+                <span class="spec-val">Favorites · Recent Locations · Recycle Bin · Open on YouTube</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEYBOARD & MOUSE SHORTCUTS (F1 OVERLAY STYLE) -->
+    <section class="section" id="shortcuts">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-eyebrow mono">FAST KEYBOARD WORKFLOW</div>
+          <h2 class="section-title">Muscle-memory shortcuts, always one <kbd>F1</kbd> away.</h2>
+          <p class="section-desc">
+            Audition, zoom, A/B compare, isolate frequency bands, and drop markers without ever leaving the keyboard.
+          </p>
+        </div>
+
+        <div class="shortcut-tabs" role="tablist" id="shortcut-tabs">
+          <button class="shortcut-tab active" data-cat="all">All Shortcuts</button>
+          <button class="shortcut-tab" data-cat="playback">Playback &amp; Compare</button>
+          <button class="shortcut-tab" data-cat="waveform">Waveform &amp; Pitch</button>
+          <button class="shortcut-tab" data-cat="analyzers">Analyzers &amp; Meters</button>
+          <button class="shortcut-tab" data-cat="markers">Markers &amp; Browser</button>
+        </div>
+
+        <div class="shortcuts-table-shell">
+          <table class="shortcuts-table">
+            <thead>
+              <tr>
+                <th>Context</th>
+                <th>Shortcut</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="shortcuts-tbody">
+              <!-- Populated by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD & BUILD FROM SOURCE -->
+    <section class="section section-alt" id="download">
+      <div class="container">
+        <div class="download-grid">
+          <!-- End-user installer card -->
+          <div class="download-card download-primary">
+            <div class="dl-header">
+              <div class="dl-badge mono">RECOMMENDED · WINDOWS x64</div>
+              <span class="dl-release-tag mono js-release-tag">v1.0.0</span>
+            </div>
+            <h2>Self-Contained Windows Installer</h2>
+            <p>
+              Everything included out of the box: .NET 8 runtime, Rubber Band v3, SharpCompress, and FFmpeg. No extra downloads or admin privileges required for file associations.
+            </p>
+
+            <div class="dl-meta-box mono">
+              <div><span>File:</span> <strong id="dl-filename">AudioWavePlayer-Setup-1.0.0-win-x64.exe</strong></div>
+              <div><span>Size:</span> <strong id="dl-size">77.2 MB</strong></div>
+              <div><span>Source:</span> <strong id="dl-release-date">GitHub Releases (v1.0.0)</strong></div>
+            </div>
+
+            <div class="dl-actions">
+              <a href="https://github.com/bascurtiz/AudioWave-Player/releases/download/v1.0.0/AudioWavePlayer-Setup-1.0.0-win-x64.exe" class="btn btn-accent btn-lg js-download-link">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Download Installer (.exe)</span>
+              </a>
+              <a href="https://github.com/bascurtiz/AudioWave-Player/releases" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">
+                <span>All Releases ↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Build from source card -->
+          <div class="download-card">
+            <div class="dl-header">
+              <div class="dl-badge mono">DEVELOPERS · .NET 8 SDK</div>
+              <button class="copy-btn mono" id="copy-build-cmd" title="Copy PowerShell build commands">Copy</button>
+            </div>
+            <h2>Build from Source</h2>
+            <p>
+              Requires .NET 8 SDK (<code>net8.0-windows</code>) and <code>ffmpeg.exe</code> (in <code>./ffmpeg/ffmpeg.exe</code> or on <code>PATH</code>).
+            </p>
+            <pre class="code-block mono" id="build-code"><code>git clone https://github.com/bascurtiz/AudioWave-Player.git
+cd AudioWave-Player
+dotnet build sourcecode\AudioWave.Player.csproj -c Release
+dotnet run --project sourcecode\AudioWave.Player.csproj -c Release
+.\installer\build-installer.ps1</code></pre>
+
+            <div class="license-strip">
+              <div class="license-title mono">OPEN-SOURCE COMPONENTS &amp; LICENSES</div>
+              <div class="license-pills mono">
+                <span>NAudio · MIT</span>
+                <span>SharpCompress · MIT</span>
+                <span>TagLibSharp · LGPL-2.1</span>
+                <span>RubberBandSharp · GPL-2.0+</span>
+                <span>FFmpeg</span>
+              </div>
+              <p class="attribution-note">
+                <span>Based upon</span>
+                <a href="https://github.com/aceton41k/audio-wave-player-dotnet" target="_blank" rel="noopener noreferrer">aceton41k/audio-wave-player-dotnet</a>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/app.png" alt="" width="22" height="22" />
+        <strong>AudioWave Player</strong>
+        <span class="footer-sep">·</span>
+        <span class="mono">bascurtiz/AudioWave-Player</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/bascurtiz/AudioWave-Player" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/bascurtiz/AudioWave-Player/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/bascurtiz/AudioWave-Player/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- IN-APP F1 SHORTCUTS MODAL -->
+  <div class="modal-backdrop" id="shortcuts-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <img src="assets/app.png" alt="" width="16" height="16" />
+          <h3 id="modal-title">Keyboard &amp; Mouse Shortcuts (F1)</h3>
+        </div>
+        <button class="aw-btn" id="modal-close" aria-label="Close shortcuts dialog">✕</button>
+      </div>
+      <div class="modal-body" id="modal-shortcuts-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

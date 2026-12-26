@@ -1547,6 +1547,7 @@
                                  Height="16"
                                  Margin="0,0,6,0"
                                  VerticalAlignment="Center"
+                                 RenderOptions.BitmapScalingMode="HighQuality"
                                  SnapsToDevicePixels="True" />
                           <TextBlock Text="{Binding Name}"
                                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListViewItem}}"
