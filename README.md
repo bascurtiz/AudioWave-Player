@@ -3,7 +3,7 @@
 Resonic Pro inspired Fast native Windows (.NET 8 / WPF) waveform-first audio player, analyzer, and sample browser.
 Based upon: https://github.com/aceton41k/audio-wave-player-dotnet
 
-<img width="70%" alt="AudioWave Player" src="https://github.com/user-attachments/assets/0782a678-d780-4b49-b83d-8d98300a31a4" />
+<img width="70%" alt="AudioWave Player" src="sourcecode/Assets/screenshot.png" />
 
 ## Unique & Standout Features
 
