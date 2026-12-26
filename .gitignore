@@ -1,0 +1,13 @@
+﻿# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.pdb
+
+# Bundled runtime / installer outputs (upload installer as GitHub Release asset)
+ffmpeg/
+cache/
+installer/publish/
+installer/Output/

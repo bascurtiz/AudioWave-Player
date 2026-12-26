@@ -1,0 +1,2325 @@
+<Window x:Class="AudioWavePlayer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AudioWavePlayer.Controls"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        Title="AudioWave Player"
+        Icon="Assets/app.ico"
+        Width="1360"
+        Height="800"
+        MinWidth="980"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        DragEnter="Window_DragEnter"
+        DragOver="Window_DragOver"
+        DragLeave="Window_DragLeave"
+        Drop="Window_Drop"
+        Background="{Binding WindowBackground, RelativeSource={RelativeSource Self}}">
+  <Window.Resources>
+    <sys:Double x:Key="{x:Static SystemParameters.VerticalScrollBarWidthKey}">14</sys:Double>
+    <sys:Double x:Key="{x:Static SystemParameters.HorizontalScrollBarHeightKey}">14</sys:Double>
+
+    <Style x:Key="IconButton" TargetType="Button">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Background" Value="{Binding ControlBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="Foreground" Value="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="BorderBrush" Value="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="3"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                RecognizesAccessKey="True" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{Binding BrowserHoverBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{Binding BrowserSelectionBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="Button" BasedOn="{StaticResource IconButton}" />
+
+    <Style x:Key="CompactButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+      <Setter Property="Width" Value="Auto" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+
+    <Style x:Key="AccentCompactButton" TargetType="Button" BasedOn="{StaticResource CompactButton}">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style x:Key="MediaButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+      <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <Style x:Key="FlatIconButton" TargetType="Button" BasedOn="{StaticResource MediaButton}">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="Transparent" Padding="2">
+              <ContentPresenter HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                RecognizesAccessKey="True" />
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="SidebarTabButton" TargetType="Button">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0,0,0,2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="TabBorder"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="TabBorder" Property="Background" Value="{Binding BrowserHoverBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="ThemedTextBox" TargetType="TextBox">
+      <Setter Property="Background" Value="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="Foreground" Value="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="6,3" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="BrowserColumnHeader" TargetType="GridViewColumnHeader">
+      <Setter Property="Background" Value="{Binding TopBarBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="Foreground" Value="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="BorderBrush" Value="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="BorderThickness" Value="0,0,1,1" />
+      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="GridViewColumnHeader">
+            <Border x:Name="Header"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
+              <Grid>
+                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalAlignment="Center"
+                                  RecognizesAccessKey="True" />
+                <Thumb x:Name="PART_HeaderGripper"
+                       Width="4"
+                       HorizontalAlignment="Right"
+                       Cursor="SizeWE"
+                       Background="Transparent">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Border Width="1"
+                              HorizontalAlignment="Right"
+                              Background="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Header" Property="Background" Value="{Binding BrowserHeaderHoverBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Header" Property="Background" Value="{Binding BrowserHoverBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="BrowserTreeItem" TargetType="TreeViewItem">
+      <Setter Property="Foreground" Value="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="Padding" Value="3,2" />
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TreeViewItem">
+            <StackPanel>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="18" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ToggleButton x:Name="Expander"
+                              IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                              ClickMode="Press"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}">
+                  <ToggleButton.Template>
+                    <ControlTemplate TargetType="ToggleButton">
+                      <TextBlock x:Name="Arrow"
+                                 Text="&#xE76C;"
+                                 FontFamily="Segoe MDL2 Assets"
+                                 FontSize="9"
+                                 Foreground="{TemplateBinding Foreground}"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center" />
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                          <Setter TargetName="Arrow" Property="Text" Value="&#xE70D;" />
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </ToggleButton.Template>
+                </ToggleButton>
+                <Border x:Name="Selection"
+                        Grid.Column="1"
+                        Background="Transparent"
+                        BorderBrush="Transparent"
+                        BorderThickness="1"
+                        Padding="{TemplateBinding Padding}">
+                  <ContentPresenter x:Name="PART_Header"
+                                    ContentSource="Header"
+                                    HorizontalAlignment="Stretch" />
+                </Border>
+              </Grid>
+              <ItemsPresenter x:Name="ItemsHost"
+                              Margin="18,0,0,0" />
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="HasItems" Value="False">
+                <Setter TargetName="Expander" Property="Visibility" Value="Hidden" />
+              </Trigger>
+              <Trigger Property="IsExpanded" Value="False">
+                <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" />
+              </Trigger>
+              <Trigger SourceName="Selection" Property="IsMouseOver" Value="True">
+                <Setter TargetName="Selection" Property="Background" Value="{Binding BrowserHoverBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Foreground" Value="{Binding BrowserSelectionForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <Setter TargetName="Selection" Property="Background" Value="{Binding BrowserSelectionBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <Setter TargetName="Selection" Property="BorderBrush" Value="{Binding BrowserSelectionBorderBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="TreeViewItem" BasedOn="{StaticResource BrowserTreeItem}" />
+
+    <Style x:Key="BrowserScrollPageButton" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Border Background="Transparent" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="BrowserScrollLineButton" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Border x:Name="ButtonRoot" Background="Transparent">
+              <TextBlock Text="{TemplateBinding Content}"
+                         FontFamily="Segoe MDL2 Assets"
+                         FontSize="6"
+                         Foreground="{Binding ScrollButtonForeground, RelativeSource={RelativeSource AncestorType=Window}}"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="ButtonRoot" Property="Background" Value="{Binding BrowserHoverBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="BrowserScrollThumbVertical" TargetType="Thumb">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Thumb">
+            <Border x:Name="Thumb"
+                    Margin="3,2"
+                    CornerRadius="4"
+                    Background="{Binding ScrollThumbBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Thumb" Property="Background" Value="{Binding ScrollThumbHoverBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </Trigger>
+              <Trigger Property="IsDragging" Value="True">
+                <Setter TargetName="Thumb" Property="Background" Value="{StaticResource AccentBrush}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="BrowserScrollThumbHorizontal" TargetType="Thumb">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Thumb">
+            <Border x:Name="Thumb"
+                    Margin="2,3"
+                    CornerRadius="4"
+                    Background="{Binding ScrollThumbBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Thumb" Property="Background" Value="{Binding ScrollThumbHoverBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </Trigger>
+              <Trigger Property="IsDragging" Value="True">
+                <Setter TargetName="Thumb" Property="Background" Value="{StaticResource AccentBrush}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+      <Setter Property="Background" Value="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="Width" Value="14" />
+      <Setter Property="MinWidth" Value="14" />
+      <Setter Property="MaxWidth" Value="14" />
+      <Setter Property="Height" Value="Auto" />
+      <Setter Property="MinHeight" Value="14" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Grid x:Name="Root" Background="{TemplateBinding Background}">
+              <Grid.RowDefinitions>
+                <RowDefinition x:Name="DecreaseRow" Height="14" />
+                <RowDefinition x:Name="TrackRow" Height="*" />
+                <RowDefinition x:Name="IncreaseRow" Height="14" />
+              </Grid.RowDefinitions>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="DecreaseColumn" Width="*" />
+                <ColumnDefinition x:Name="TrackColumn" Width="0" />
+                <ColumnDefinition x:Name="IncreaseColumn" Width="0" />
+              </Grid.ColumnDefinitions>
+              <RepeatButton x:Name="LineDecreaseButton"
+                            Grid.Row="0"
+                            Style="{StaticResource BrowserScrollLineButton}"
+                            Content="&#xE70E;"
+                            Command="ScrollBar.LineUpCommand" />
+              <controls:MinThumbTrack x:Name="PART_Track"
+                                      Grid.Row="1"
+                                      MinThumbLength="42"
+                                      IsDirectionReversed="True">
+                <Track.DecreaseRepeatButton>
+                  <RepeatButton x:Name="PageDecreaseButton" Style="{StaticResource BrowserScrollPageButton}" Command="ScrollBar.PageUpCommand" />
+                </Track.DecreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb x:Name="ThumbControl" Style="{StaticResource BrowserScrollThumbVertical}" />
+                </Track.Thumb>
+                <Track.IncreaseRepeatButton>
+                  <RepeatButton x:Name="PageIncreaseButton" Style="{StaticResource BrowserScrollPageButton}" Command="ScrollBar.PageDownCommand" />
+                </Track.IncreaseRepeatButton>
+              </controls:MinThumbTrack>
+              <RepeatButton x:Name="LineIncreaseButton"
+                            Grid.Row="2"
+                            Style="{StaticResource BrowserScrollLineButton}"
+                            Content="&#xE70D;"
+                            Command="ScrollBar.LineDownCommand" />
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="Orientation" Value="Horizontal">
+                <Setter TargetName="DecreaseRow" Property="Height" Value="*" />
+                <Setter TargetName="TrackRow" Property="Height" Value="0" />
+                <Setter TargetName="IncreaseRow" Property="Height" Value="0" />
+                <Setter TargetName="DecreaseColumn" Property="Width" Value="14" />
+                <Setter TargetName="TrackColumn" Property="Width" Value="*" />
+                <Setter TargetName="IncreaseColumn" Property="Width" Value="14" />
+                <Setter TargetName="LineDecreaseButton" Property="Grid.Row" Value="0" />
+                <Setter TargetName="LineDecreaseButton" Property="Grid.Column" Value="0" />
+                <Setter TargetName="LineDecreaseButton" Property="Content" Value="&#xE76B;" />
+                <Setter TargetName="LineDecreaseButton" Property="Command" Value="ScrollBar.LineLeftCommand" />
+                <Setter TargetName="PART_Track" Property="Grid.Row" Value="0" />
+                <Setter TargetName="PART_Track" Property="Grid.Column" Value="1" />
+                <Setter TargetName="PageDecreaseButton" Property="Command" Value="ScrollBar.PageLeftCommand" />
+                <Setter TargetName="PageIncreaseButton" Property="Command" Value="ScrollBar.PageRightCommand" />
+                <Setter TargetName="ThumbControl" Property="Style" Value="{StaticResource BrowserScrollThumbHorizontal}" />
+                <Setter TargetName="LineIncreaseButton" Property="Grid.Row" Value="0" />
+                <Setter TargetName="LineIncreaseButton" Property="Grid.Column" Value="2" />
+                <Setter TargetName="LineIncreaseButton" Property="Content" Value="&#xE76C;" />
+                <Setter TargetName="LineIncreaseButton" Property="Command" Value="ScrollBar.LineRightCommand" />
+                <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="Height" Value="14" />
+                <Setter Property="MinHeight" Value="14" />
+                <Setter Property="MaxHeight" Value="14" />
+                <Setter Property="MaxWidth" Value="{x:Static sys:Double.PositiveInfinity}" />
+              </Trigger>
+              <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="Width" Value="14" />
+                <Setter Property="MinWidth" Value="14" />
+                <Setter Property="MaxWidth" Value="14" />
+                <Setter Property="Height" Value="Auto" />
+                <Setter Property="MaxHeight" Value="{x:Static sys:Double.PositiveInfinity}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="ScrollViewer">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollViewer">
+            <Grid Background="{TemplateBinding Background}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                      Grid.Row="0"
+                                      Grid.Column="0"
+                                      Margin="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      CanContentScroll="{TemplateBinding CanContentScroll}"
+                                      CanHorizontallyScroll="False"
+                                      CanVerticallyScroll="False" />
+              <ScrollBar x:Name="PART_VerticalScrollBar"
+                         Grid.Row="0"
+                         Grid.Column="1"
+                         Orientation="Vertical"
+                         Minimum="0"
+                         Maximum="{TemplateBinding ScrollableHeight}"
+                         ViewportSize="{TemplateBinding ViewportHeight}"
+                         Value="{Binding VerticalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                         Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                         AutomationProperties.AutomationId="VerticalScrollBar" />
+              <ScrollBar x:Name="PART_HorizontalScrollBar"
+                         Grid.Row="1"
+                         Grid.Column="0"
+                         Orientation="Horizontal"
+                         Minimum="0"
+                         Maximum="{TemplateBinding ScrollableWidth}"
+                         ViewportSize="{TemplateBinding ViewportWidth}"
+                         Value="{Binding HorizontalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                         Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+                         AutomationProperties.AutomationId="HorizontalScrollBar" />
+              <Border Grid.Row="1"
+                      Grid.Column="1"
+                      Background="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="{x:Static GridView.GridViewScrollViewerStyleKey}" TargetType="ScrollViewer">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollViewer">
+            <Grid Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <DockPanel Margin="{TemplateBinding Padding}">
+                <ScrollViewer DockPanel.Dock="Top"
+                              HorizontalScrollBarVisibility="Hidden"
+                              VerticalScrollBarVisibility="Hidden"
+                              Focusable="False">
+                  <GridViewHeaderRowPresenter Margin="0"
+                                              Columns="{Binding Path=TemplatedParent.View.Columns, RelativeSource={RelativeSource TemplatedParent}}"
+                                              ColumnHeaderContainerStyle="{Binding Path=TemplatedParent.View.ColumnHeaderContainerStyle, RelativeSource={RelativeSource TemplatedParent}}"
+                                              ColumnHeaderTemplate="{Binding Path=TemplatedParent.View.ColumnHeaderTemplate, RelativeSource={RelativeSource TemplatedParent}}"
+                                              ColumnHeaderTemplateSelector="{Binding Path=TemplatedParent.View.ColumnHeaderTemplateSelector, RelativeSource={RelativeSource TemplatedParent}}"
+                                              AllowsColumnReorder="{Binding Path=TemplatedParent.View.AllowsColumnReorder, RelativeSource={RelativeSource TemplatedParent}}"
+                                              ColumnHeaderContextMenu="{Binding Path=TemplatedParent.View.ColumnHeaderContextMenu, RelativeSource={RelativeSource TemplatedParent}}"
+                                              ColumnHeaderToolTip="{Binding Path=TemplatedParent.View.ColumnHeaderToolTip, RelativeSource={RelativeSource TemplatedParent}}"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                </ScrollViewer>
+                <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                        KeyboardNavigation.DirectionalNavigation="Local"
+                                        Content="{TemplateBinding Content}"
+                                        ContentTemplate="{TemplateBinding ContentTemplate}"
+                                        CanContentScroll="{TemplateBinding CanContentScroll}"
+                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+              </DockPanel>
+              <ScrollBar x:Name="PART_HorizontalScrollBar"
+                         Grid.Row="1"
+                         Grid.Column="0"
+                         Orientation="Horizontal"
+                         Minimum="0"
+                         Maximum="{TemplateBinding ScrollableWidth}"
+                         ViewportSize="{TemplateBinding ViewportWidth}"
+                         Value="{Binding HorizontalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                         Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+                         Cursor="Arrow" />
+              <ScrollBar x:Name="PART_VerticalScrollBar"
+                         Grid.Row="0"
+                         Grid.Column="1"
+                         Orientation="Vertical"
+                         Minimum="0"
+                         Maximum="{TemplateBinding ScrollableHeight}"
+                         ViewportSize="{TemplateBinding ViewportHeight}"
+                         Value="{Binding VerticalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                         Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                         Cursor="Arrow" />
+              <Border Grid.Row="1"
+                      Grid.Column="1"
+                      Background="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="BrowserSplitter" TargetType="GridSplitter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="SizeNS" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="GridSplitter">
+            <Grid Background="{TemplateBinding Background}">
+              <Border x:Name="Line"
+                      Height="1"
+                      VerticalAlignment="Center"
+                      Background="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Line" Property="Height" Value="2" />
+                <Setter TargetName="Line" Property="Background" Value="{StaticResource AccentBrush}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="BrowserVerticalSplitter" TargetType="GridSplitter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="SizeWE" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="GridSplitter">
+            <Grid Background="{TemplateBinding Background}">
+              <Border x:Name="Line"
+                      Width="2"
+                      HorizontalAlignment="Center"
+                      Background="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Line" Property="Width" Value="2" />
+                <Setter TargetName="Line" Property="Background" Value="{StaticResource AccentBrush}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="BrowserListItem" TargetType="ListViewItem">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="Padding" Value="6,3" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListViewItem">
+            <Border x:Name="Row"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="Transparent"
+                    BorderThickness="1">
+              <GridViewRowPresenter Margin="{TemplateBinding Padding}"
+                                    Content="{TemplateBinding Content}"
+                                    Columns="{Binding View.Columns, RelativeSource={RelativeSource AncestorType=ListView}}" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Row" Property="Background" Value="{Binding BrowserHoverBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Foreground" Value="{Binding BrowserSelectionForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <Setter TargetName="Row" Property="Background" Value="{Binding BrowserSelectionBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <Setter TargetName="Row" Property="BorderBrush" Value="{Binding BrowserSelectionBorderBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <HierarchicalDataTemplate x:Key="FolderNodeTemplate" ItemsSource="{Binding Children}">
+      <StackPanel Orientation="Horizontal" Margin="2,1">
+        <Image Source="{Binding IconImage}"
+               Width="16"
+               Height="16"
+               Margin="0,0,6,0"
+               VerticalAlignment="Center"
+               RenderOptions.BitmapScalingMode="HighQuality" />
+        <TextBlock Text="{Binding Name}"
+                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TreeViewItem}}"
+                   FontSize="12"
+                   VerticalAlignment="Center" />
+      </StackPanel>
+    </HierarchicalDataTemplate>
+  </Window.Resources>
+
+  <Grid x:Name="RootLayout">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition x:Name="WaveRow" Height="*" MinHeight="190" />
+      <RowDefinition x:Name="SplitterRow" Height="7" />
+      <RowDefinition x:Name="BrowserRow" Height="270" MinHeight="120" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- TOP HEADER BAR -->
+    <Border x:Name="TopHeaderBar" Grid.Row="0" Padding="16,10,16,10" Background="{Binding TopBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+            BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}" BorderThickness="0,0,0,1">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Margin="0,0,14,0">
+          <Grid HorizontalAlignment="Left">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0"
+                       Text="{Binding PlaybackStateText, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"
+                       Foreground="{StaticResource AccentBrush}"
+                       FontSize="9.5"
+                       FontWeight="Bold"
+                       Width="52"
+                       VerticalAlignment="Center"
+                       TextAlignment="Left" />
+            <TextBlock Grid.Column="1"
+                       Text="{Binding TrackFileName, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"
+                       Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+            <Border Grid.Column="2"
+                    Padding="6,1.5"
+                    Margin="8,0"
+                    CornerRadius="3"
+                    Background="{Binding TrackFormatBadgeBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                    VerticalAlignment="Center"
+                    Visibility="{Binding TrackFormatBadgeVisibility, RelativeSource={RelativeSource AncestorType=Window}}">
+              <TextBlock Text="{Binding TrackFormatBadge, RelativeSource={RelativeSource AncestorType=Window}}"
+                         Foreground="White"
+                         FontSize="10.5"
+                         FontWeight="SemiBold" />
+            </Border>
+            <TextBlock Grid.Column="3"
+                       Text="{Binding TrackDurationText, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"
+                       Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                       FontSize="14.5"
+                       FontWeight="Normal"
+                       VerticalAlignment="Center" />
+          </Grid>
+          <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+            <TextBlock Text="{Binding TrackFormat, RelativeSource={RelativeSource AncestorType=Window}}"
+                       Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                       FontSize="11.5" />
+            <TextBlock Text="{Binding StatusMessage, RelativeSource={RelativeSource AncestorType=Window}}"
+                       Foreground="#D0E078"
+                       FontSize="11.5"
+                       Margin="14,0,0,0"
+                       Visibility="{Binding StatusMessageVisibility, RelativeSource={RelativeSource AncestorType=Window}}" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <!-- Favorite current track star -->
+          <Button Style="{StaticResource CompactButton}"
+                  Content="{Binding CurrentTrackFavoriteIcon, RelativeSource={RelativeSource AncestorType=Window}}"
+                  Foreground="{Binding CurrentTrackFavoriteBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                  BorderBrush="{Binding CurrentTrackFavoriteBorder, RelativeSource={RelativeSource AncestorType=Window}}"
+                  Height="28"
+                  Width="30"
+                  Padding="0"
+                  Margin="0,0,8,0"
+                  FontSize="14"
+                  Click="ToggleFavoriteCurrentTrack_Click"
+                  ToolTip="Bookmark / Favorite current track (shown in FAV tab)" />
+          <!-- A/B Track Comparison -->
+          <Border Margin="0,0,10,0"
+                  Padding="4,2"
+                  CornerRadius="3"
+                  Background="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                  BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                  BorderThickness="1"
+                  VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Button Style="{StaticResource CompactButton}"
+                      Content="{Binding CompareSlotALabel, RelativeSource={RelativeSource AncestorType=Window}}"
+                      Background="{Binding CompareSlotABackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderBrush="{Binding CompareSlotABorder, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderThickness="1.5"
+                      Width="56"
+                      Height="28"
+                      Padding="6,0"
+                      Margin="0,0,4,0"
+                      FontFamily="Consolas"
+                      FontSize="12"
+                      FontWeight="Bold"
+                      AllowDrop="True"
+                      Click="CompareSlotA_Click"
+                      MouseRightButtonUp="CompareSlotA_RightClick"
+                      PreviewDragEnter="CompareSlotA_DragOver"
+                      PreviewDragOver="CompareSlotA_DragOver"
+                      PreviewDragLeave="CompareSlot_DragLeave"
+                      PreviewDrop="CompareSlotA_Drop"
+                      ToolTip="{Binding CompareSlotAToolTip, RelativeSource={RelativeSource AncestorType=Window}}" />
+              <Button Style="{StaticResource CompactButton}"
+                      Content="{Binding CompareSlotBLabel, RelativeSource={RelativeSource AncestorType=Window}}"
+                      Background="{Binding CompareSlotBBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderBrush="{Binding CompareSlotBBorder, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderThickness="1.5"
+                      Width="56"
+                      Height="28"
+                      Padding="6,0"
+                      Margin="0,0,4,0"
+                      FontFamily="Consolas"
+                      FontSize="12"
+                      FontWeight="Bold"
+                      AllowDrop="True"
+                      Click="CompareSlotB_Click"
+                      MouseRightButtonUp="CompareSlotB_RightClick"
+                      PreviewDragEnter="CompareSlotB_DragOver"
+                      PreviewDragOver="CompareSlotB_DragOver"
+                      PreviewDragLeave="CompareSlot_DragLeave"
+                      PreviewDrop="CompareSlotB_Drop"
+                      ToolTip="{Binding CompareSlotBToolTip, RelativeSource={RelativeSource AncestorType=Window}}" />
+              <Button Style="{StaticResource CompactButton}"
+                      Content="A↔B"
+                      Height="28"
+                      Padding="8,0"
+                      FontFamily="Consolas"
+                      FontSize="11"
+                      IsEnabled="{Binding CanToggleCompareAB, RelativeSource={RelativeSource AncestorType=Window}}"
+                      Click="ToggleCompareAB_Click"
+                      ToolTip="Switch seamlessly between Track A and Track B at the same playback position (Shortcut: B)" />
+              <Button Style="{StaticResource CompactButton}"
+                      Content="×"
+                      Height="28"
+                      Padding="6,0"
+                      Margin="4,0,0,0"
+                      Visibility="{Binding CompareClearVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                      Click="ClearCompareSlots_Click"
+                      ToolTip="Clear A/B comparison slots" />
+            </StackPanel>
+          </Border>
+          <CheckBox Content="Silence"
+                    IsChecked="{Binding ShowSilence, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                    Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                    FontSize="12"
+                    VerticalAlignment="Center"
+                    Margin="0,0,12,0"
+                    ToolTip="Highlight low-level silence regions on the waveform" />
+          <Button Style="{StaticResource CompactButton}"
+                  Content="+ Marker (M)"
+                  Click="AddMarker_Click"
+                  Margin="0,0,8,0"
+                  Height="30"
+                  ToolTip="Drop a cue marker at the current playhead (M)" />
+          <Grid Margin="0,0,8,0">
+            <Button x:Name="FileAssocButton"
+                    Style="{StaticResource CompactButton}"
+                    Content="File Assoc"
+                    Click="ToggleFileAssocPopup_Click"
+                    Height="30"
+                    ToolTip="Register Windows file associations (FLAC, MP3, WAV, M4A, OGG...)" />
+            <Popup x:Name="FileAssocPopup"
+                   PlacementTarget="{Binding ElementName=FileAssocButton}"
+                   Placement="Bottom"
+                   StaysOpen="False"
+                   AllowsTransparency="True">
+              <Border Background="{Binding TopBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderBrush="{StaticResource AccentBrush}"
+                      BorderThickness="1"
+                      CornerRadius="4"
+                      Padding="12,10"
+                      Width="310">
+                <StackPanel>
+                  <TextBlock Text="WINDOWS FILE ASSOCIATIONS"
+                             Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                             FontSize="10"
+                             FontWeight="Bold"
+                             Margin="0,0,0,6" />
+                  <TextBlock Text="Register AudioWave Player for 'Open with' and Windows Default Apps (per-user, no admin required):"
+                             Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                             FontSize="11"
+                             TextWrapping="Wrap"
+                             Margin="0,0,0,8" />
+                  <ItemsControl ItemsSource="{Binding FileAssociationOptions, RelativeSource={RelativeSource AncestorType=Window}}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                  Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  FontSize="11.5"
+                                  Margin="0,2,6,2">
+                          <StackPanel Orientation="Horizontal">
+                            <Image Source="{Binding IconImage}"
+                                   Width="16"
+                                   Height="16"
+                                   Margin="0,0,6,0"
+                                   VerticalAlignment="Center"
+                                   SnapsToDevicePixels="True" />
+                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </CheckBox>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <CheckBox Content="Folder context menu ('Browse in AudioWave')"
+                            IsChecked="{Binding RegisterFolderContextMenu, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                            Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                            FontSize="11"
+                            Margin="0,8,0,8" />
+                  <TextBlock Text="{Binding FileAssocStatusText, RelativeSource={RelativeSource AncestorType=Window}}"
+                             Foreground="#D0E078"
+                             FontSize="11"
+                             TextWrapping="Wrap"
+                             Margin="0,0,0,8" />
+                  <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource AccentCompactButton}" Content="Register" Click="RegisterAssociations_Click" Margin="0,0,6,0" />
+                    <Button Style="{StaticResource CompactButton}" Content="Default Apps..." Click="OpenDefaultApps_Click" Margin="0,0,6,0" />
+                    <Button Style="{StaticResource CompactButton}" Content="Unregister" Click="UnregisterAssociations_Click" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </Popup>
+          </Grid>
+          <Grid Margin="0,0,8,0">
+            <Button x:Name="ShortcutsButton"
+                    Style="{StaticResource CompactButton}"
+                    Content="Shortcuts"
+                    Click="ToggleShortcutsPopup_Click"
+                    Height="30"
+                    ToolTip="View all keyboard &amp; mouse shortcuts (F1)" />
+            <Popup x:Name="ShortcutsPopup"
+                   PlacementTarget="{Binding ElementName=ShortcutsButton}"
+                   Placement="Bottom"
+                   HorizontalOffset="-540"
+                   StaysOpen="False"
+                   AllowsTransparency="True">
+              <Border Background="{Binding TopBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderBrush="{StaticResource AccentBrush}"
+                      BorderThickness="1"
+                      CornerRadius="4"
+                      Padding="20,16,8,10"
+                      Width="780">
+                <StackPanel>
+                  <Grid Margin="0,0,12,14">
+                    <TextBlock Text="KEYBOARD &amp; MOUSE SHORTCUTS"
+                               Foreground="{StaticResource AccentBrush}"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center" />
+                    <Button Style="{StaticResource CompactButton}"
+                            Content="×"
+                            Height="22"
+                            Padding="7,0"
+                            HorizontalAlignment="Right"
+                            Click="CloseShortcutsPopup_Click" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding ShortcutGroups, RelativeSource={RelativeSource AncestorType=Window}}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel Margin="0,0,22,16">
+                          <Border BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  BorderThickness="0,0,0,1"
+                                  Padding="0,0,0,4"
+                                  Margin="0,0,0,8">
+                            <TextBlock Text="{Binding Category}"
+                                       Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                       FontSize="10"
+                                       FontWeight="Bold" />
+                          </Border>
+                          <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate>
+                                <Grid Margin="0,0,0,6">
+                                  <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="128" />
+                                    <ColumnDefinition Width="*" />
+                                  </Grid.ColumnDefinitions>
+                                  <Border Grid.Column="0"
+                                          HorizontalAlignment="Left"
+                                          Padding="7,2"
+                                          CornerRadius="3"
+                                          Background="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                                          BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                          BorderThickness="1"
+                                          VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Keys}"
+                                               Foreground="{StaticResource AccentBrush}"
+                                               FontFamily="Consolas"
+                                               FontSize="10.5"
+                                               FontWeight="SemiBold" />
+                                  </Border>
+                                  <TextBlock Grid.Column="1"
+                                             Text="{Binding Description}"
+                                             Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                             FontSize="11.5"
+                                             TextWrapping="Wrap"
+                                             VerticalAlignment="Center" />
+                                </Grid>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </Popup>
+          </Grid>
+          <Button Width="90" Height="30" Content="Open" Click="OpenFile_Click" />
+          <Button Style="{StaticResource FlatIconButton}" Content="{Binding ThemeButtonIcon, RelativeSource={RelativeSource AncestorType=Window}}" Click="ToggleTheme_Click" ToolTip="Toggle Dark / Light theme" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- WAVEFORM / SPECTROGRAM + RESONIC LEVEL METER + RX11 BLEND & ZOOM STRIP -->
+    <Grid Grid.Row="1" Background="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="{Binding MeterColumnWidth, RelativeSource={RelativeSource AncestorType=Window}}" />
+      </Grid.ColumnDefinitions>
+
+      <controls:WaveformControl x:Name="Waveform"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Margin="8,8,6,4"
+                                Visibility="{Binding WaveformViewVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Peaks="{Binding Peaks, RelativeSource={RelativeSource AncestorType=Window}}"
+                                ChannelCount="{Binding WaveformChannelCount, RelativeSource={RelativeSource AncestorType=Window}}"
+                                SampleRate="{Binding TrackSampleRate, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Progress="{Binding PlaybackProgress, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Duration="{Binding TrackDuration, RelativeSource={RelativeSource AncestorType=Window}}"
+                                IsPlaying="{Binding IsPlaybackActive, RelativeSource={RelativeSource AncestorType=Window}}"
+                                IsDarkTheme="{Binding IsDarkTheme, RelativeSource={RelativeSource AncestorType=Window}}"
+                                ShowSilence="{Binding ShowSilence, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Markers="{Binding Markers, RelativeSource={RelativeSource AncestorType=Window}}"
+                                SpectrogramBitmap="{Binding SpectrogramBitmap, RelativeSource={RelativeSource AncestorType=Window}}"
+                                DetailSpectrogramBitmap="{Binding DetailSpectrogramBitmap, RelativeSource={RelativeSource AncestorType=Window}}"
+                                DetailSpectrogramStart="{Binding DetailSpectrogramStart, RelativeSource={RelativeSource AncestorType=Window}}"
+                                DetailSpectrogramEnd="{Binding DetailSpectrogramEnd, RelativeSource={RelativeSource AncestorType=Window}}"
+                                SpectrogramBlend="{Binding SpectrogramBlend, RelativeSource={RelativeSource AncestorType=Window}}"
+                                IsLinearSpectrogram="{Binding IsLinearSpectrogram, RelativeSource={RelativeSource AncestorType=Window}}"
+                                SeekRequested="Waveform_SeekRequested"
+                                SelectionChanged="Waveform_SelectionChanged"
+                                MarkerClicked="Waveform_MarkerClicked"
+                                ViewportChanged="Waveform_ViewportChanged" />
+
+      <controls:FrequencyAnalyzerControl x:Name="FrequencyAnalyzer"
+                                         Grid.Row="0"
+                                         Grid.Column="0"
+                                         Margin="8,8,6,4"
+                                         Visibility="{Binding AnalyzerViewVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                                         IsDarkTheme="{Binding IsDarkTheme, RelativeSource={RelativeSource AncestorType=Window}}"
+                                         IsLinearScale="{Binding IsAnalyzerLinear, RelativeSource={RelativeSource AncestorType=Window}}"
+                                         SampleRate="{Binding TrackSampleRate, RelativeSource={RelativeSource AncestorType=Window}}"
+                                         FormatSubtitle="{Binding TrackFormat, RelativeSource={RelativeSource AncestorType=Window}}"
+                                         BandSelectionChanged="FrequencyAnalyzer_BandSelectionChanged" />
+
+      <controls:SoundFieldControl x:Name="SoundField"
+                                  Grid.Row="0"
+                                  Grid.Column="0"
+                                  Margin="8,8,6,4"
+                                  Visibility="{Binding SoundFieldViewVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  IsDarkTheme="{Binding IsDarkTheme, RelativeSource={RelativeSource AncestorType=Window}}" />
+
+      <controls:LevelMeterControl x:Name="LevelMeter"
+                                  Grid.Row="0"
+                                  Grid.Column="1"
+                                  Margin="0,8,8,4"
+                                  Visibility="{Binding RmsVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  LeftRmsDb="{Binding LeftRmsDb, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  RightRmsDb="{Binding RightRmsDb, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  LeftPeakDb="{Binding LeftPeakDb, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  RightPeakDb="{Binding RightPeakDb, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  LeftPeakHoldDb="{Binding LeftPeakHoldDb, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  RightPeakHoldDb="{Binding RightPeakHoldDb, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  LeftClipped="{Binding LeftClipped, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  RightClipped="{Binding RightClipped, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  LufsReadoutText="{Binding LiveLufsReadoutText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  IsDarkTheme="{Binding IsDarkTheme, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  ResetRequested="LevelMeter_ResetRequested"
+                                  ChannelMaskChanged="LevelMeter_ChannelMaskChanged" />
+
+      <!-- FLOATING SELECTION BAR -->
+      <Border Grid.Row="0"
+              Grid.Column="0"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Bottom"
+              Margin="16,0,0,10"
+              Padding="10,5"
+              CornerRadius="4"
+              Background="{Binding TopBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+              BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+              BorderThickness="1"
+              Panel.ZIndex="5"
+              Visibility="{Binding SelectionBarVisibility, RelativeSource={RelativeSource AncestorType=Window}}">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="SELECTION"
+                     Foreground="#D0E078"
+                     FontSize="10"
+                     FontWeight="Bold"
+                     VerticalAlignment="Center" />
+          <TextBlock Text="{Binding SelectionText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     FontFamily="Consolas"
+                     FontSize="11.5"
+                     Margin="8,0,12,0"
+                     VerticalAlignment="Center" />
+          <CheckBox Content="Loop (L)"
+                    IsChecked="{Binding LoopSelection, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                    Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                    FontSize="11.5"
+                    VerticalAlignment="Center"
+                    Margin="0,0,10,0" />
+          <Button Style="{StaticResource AccentCompactButton}"
+                  Content="Export WAV"
+                  Click="ExportSelection_Click"
+                  Margin="0,0,6,0"
+                  ToolTip="Extract selection to a WAV file via FFmpeg" />
+          <Border x:Name="DragSliceHandle"
+                  Background="{Binding ControlBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                  BorderBrush="#D0E078"
+                  BorderThickness="1"
+                  CornerRadius="3"
+                  Padding="8,3"
+                  Margin="0,0,6,0"
+                  Cursor="SizeAll"
+                  PreviewMouseLeftButtonDown="DragSlice_PreviewMouseLeftButtonDown"
+                  PreviewMouseMove="DragSlice_PreviewMouseMove"
+                  ToolTip="Drag out this WAV slice to Explorer, a DAW, or a Batch Target">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE7C2;"
+                         FontFamily="Segoe MDL2 Assets"
+                         Foreground="#D0E078"
+                         FontSize="11"
+                         VerticalAlignment="Center"
+                         Margin="0,0,5,0" />
+              <TextBlock Text="Drag WAV"
+                         Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                         FontSize="11"
+                         FontWeight="SemiBold"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+          <Button Style="{StaticResource CompactButton}"
+                  Content="+ Mark"
+                  Click="AddMarkerAtSelection_Click"
+                  Margin="0,0,6,0"
+                  ToolTip="Add cue marker at selection start" />
+          <Button Style="{StaticResource CompactButton}"
+                  Content="Clear"
+                  Click="ClearSelection_Click" />
+        </StackPanel>
+      </Border>
+
+      <!-- FLOATING BAND ISOLATION (SOLO) BAR -->
+      <Border Grid.Row="0"
+              Grid.Column="0"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Bottom"
+              Margin="0,0,16,10"
+              Padding="10,5"
+              CornerRadius="4"
+              Background="{Binding TopBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+              BorderBrush="#D0E078"
+              BorderThickness="1"
+              Panel.ZIndex="6"
+              Visibility="{Binding BandIsolationBarVisibility, RelativeSource={RelativeSource AncestorType=Window}}">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="BAND SOLO"
+                     Foreground="#D0E078"
+                     FontSize="10"
+                     FontWeight="Bold"
+                     VerticalAlignment="Center" />
+          <TextBlock Text="{Binding BandIsolationRangeText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     FontFamily="Consolas"
+                     FontSize="11.5"
+                     Margin="8,0,10,0"
+                     VerticalAlignment="Center" />
+          <CheckBox Content="Active"
+                    IsChecked="{Binding IsBandIsolationEnabled, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                    Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                    FontSize="11"
+                    VerticalAlignment="Center"
+                    Margin="0,0,10,0"
+                    ToolTip="Toggle 48 dB/oct band-pass filter on/off to A/B compare" />
+          <TextBlock Text="BOOST"
+                     Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     FontSize="9.5"
+                     FontWeight="Bold"
+                     VerticalAlignment="Center"
+                     Margin="0,0,5,0" />
+          <Slider Width="76"
+                  Minimum="0"
+                  Maximum="36"
+                  SmallChange="3"
+                  LargeChange="6"
+                  Value="{Binding BandIsolationBoostDb, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                  VerticalAlignment="Center"
+                  ToolTip="Make-up gain (+0 to +36 dB) with soft safety limiter for hearing quiet high-frequency artifacts" />
+          <TextBlock Text="{Binding BandIsolationBoostText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     FontFamily="Consolas"
+                     FontSize="11"
+                     Width="42"
+                     Margin="4,0,6,0"
+                     VerticalAlignment="Center" />
+          <Button Style="{StaticResource CompactButton}"
+                  Content="Clear"
+                  Click="ClearBandIsolation_Click"
+                  ToolTip="Clear frequency band isolation (back to full spectrum)" />
+        </StackPanel>
+      </Border>
+
+      <!-- RX11-STYLE WAVEFORM/SPECTROGRAM BLEND + HORIZONTAL PAN & ZOOM BAR -->
+      <Border Grid.Row="1"
+              Grid.Column="0"
+              Margin="8,0,6,6"
+              Padding="8,3"
+              Background="{Binding TopBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+              BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+              BorderThickness="1">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+
+          <!-- RX11 Waveform <-> Spectrogram blend slider -->
+          <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Style="{StaticResource CompactButton}"
+                    Content="Wave"
+                    Height="20"
+                    Padding="6,0"
+                    FontSize="10.5"
+                    Click="BlendWaveOnly_Click"
+                    ToolTip="100% Waveform view" />
+            <Slider Width="116"
+                    Minimum="0"
+                    Maximum="1"
+                    SmallChange="0.05"
+                    LargeChange="0.25"
+                    Value="{Binding SpectrogramBlend, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                    VerticalAlignment="Center"
+                    Margin="6,0"
+                    ToolTip="RX11-style crossfade: Waveform (left) ↔ Both (middle) ↔ Spectrogram (right)" />
+            <Button Style="{StaticResource CompactButton}"
+                    Content="Spec"
+                    Height="20"
+                    Padding="6,0"
+                    FontSize="10.5"
+                    Click="BlendSpecOnly_Click"
+                    ToolTip="100% Spectrogram view" />
+            <Button Style="{StaticResource CompactButton}"
+                    Content="{Binding SpectrogramBlendLabel, RelativeSource={RelativeSource AncestorType=Window}}"
+                    Height="20"
+                    Padding="6,0"
+                    Margin="5,0,0,0"
+                    FontFamily="Consolas"
+                    FontSize="10"
+                    Click="BlendBoth_Click"
+                    ToolTip="Click for 50/50 Waveform + Spectrogram blend" />
+            <Button Style="{StaticResource CompactButton}"
+                    Content="{Binding SpectrogramScaleLabel, RelativeSource={RelativeSource AncestorType=Window}}"
+                    Height="20"
+                    Padding="6,0"
+                    Margin="5,0,0,0"
+                    FontFamily="Consolas"
+                    FontSize="10"
+                    Click="ToggleSpectrogramScale_Click"
+                    ToolTip="Toggle Spectrogram frequency scale: Linear (Spek-style, full 0–22/24/48 kHz view) vs Logarithmic" />
+          </StackPanel>
+
+          <!-- Horizontal Pan Scrollbar (active when zoomed in) -->
+          <ScrollBar Grid.Column="1"
+                     Orientation="Horizontal"
+                     Margin="14,0"
+                     VerticalAlignment="Center"
+                     Minimum="0"
+                     Maximum="{Binding WaveformPanMax, RelativeSource={RelativeSource AncestorType=Window}}"
+                     ViewportSize="{Binding WaveformPanViewport, RelativeSource={RelativeSource AncestorType=Window}}"
+                     Value="{Binding WaveformPanValue, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                     SmallChange="0.02"
+                     LargeChange="0.15"
+                     Visibility="{Binding WaveformPanVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                     ToolTip="Pan zoomed waveform (or Shift+Scroll / Middle-click drag)" />
+
+          <!-- Horizontal Zoom Controls -->
+          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="ZOOM"
+                       Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                       FontSize="9.5"
+                       FontWeight="Bold"
+                       VerticalAlignment="Center"
+                       Margin="0,0,6,0" />
+            <Button Style="{StaticResource CompactButton}"
+                    Content="-"
+                    Width="22"
+                    Height="20"
+                    Padding="0"
+                    Click="ZoomOut_Click"
+                    ToolTip="Zoom out horizontally (- or Mouse Wheel Down)" />
+            <Button Style="{StaticResource CompactButton}"
+                    Content="{Binding ZoomPercentText, RelativeSource={RelativeSource AncestorType=Window}}"
+                    Height="20"
+                    MinWidth="50"
+                    Padding="6,0"
+                    Margin="4,0"
+                    FontFamily="Consolas"
+                    FontSize="10.5"
+                    Click="ResetZoom_Click"
+                    ToolTip="Reset zoom to 100% (0)" />
+            <Button Style="{StaticResource CompactButton}"
+                    Content="+"
+                    Width="22"
+                    Height="20"
+                    Padding="0"
+                    Click="ZoomIn_Click"
+                    ToolTip="Zoom in horizontally (+ or Mouse Wheel Up)" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- ANALYZER / SOUND FIELD BUTTON UNDER VU METERS -->
+      <Button Grid.Row="1"
+              Grid.Column="1"
+              Margin="0,0,8,6"
+              HorizontalAlignment="Stretch"
+              Style="{StaticResource CompactButton}"
+              Width="Auto"
+              Height="28"
+              Padding="4,0"
+              FontSize="10.5"
+              Content="{Binding AnalyzerButtonText, RelativeSource={RelativeSource AncestorType=Window}}"
+              BorderBrush="{Binding AnalyzerButtonBorder, RelativeSource={RelativeSource AncestorType=Window}}"
+              Click="CycleAnalyzerMode_Click"
+              ToolTip="Cycle visualization: Waveform → Frequency Analyzer (Log) → Frequency Analyzer (Lin) → Sound Field (F12)" />
+    </Grid>
+
+    <GridSplitter Grid.Row="2"
+                  Style="{StaticResource BrowserSplitter}"
+                  Height="7"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch"
+                  ResizeDirection="Rows"
+                  ResizeBehavior="PreviousAndNext"
+                  DragDelta="BrowserSplitter_DragDelta"
+                  ShowsPreview="False" />
+
+    <!-- BROWSER + RIGHT SIDEBAR -->
+    <Border Grid.Row="3" Padding="8,0,8,4" Background="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="250" MinWidth="170" />
+          <ColumnDefinition Width="8" />
+          <ColumnDefinition Width="*" MinWidth="360" />
+          <ColumnDefinition Width="8" />
+          <ColumnDefinition Width="320" MinWidth="240" />
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT: RECENT LOCATIONS + FOLDER TREE -->
+        <Border Grid.Column="0"
+                BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                BorderThickness="1"
+                Background="{Binding BottomBarBackground, RelativeSource={RelativeSource AncestorType=Window}}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border Padding="6,5"
+                    Background="{Binding TopBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                    BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                    BorderThickness="0,0,0,1">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="RECENT"
+                           Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                           FontSize="9.5"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center"
+                           Margin="2,0,6,0" />
+                <ComboBox x:Name="RecentLocationsCombo"
+                          Grid.Column="1"
+                          ItemsSource="{Binding RecentLocations, RelativeSource={RelativeSource AncestorType=Window}}"
+                          SelectionChanged="RecentLocationsCombo_SelectionChanged"
+                          FontSize="11"
+                          Height="22"
+                          ToolTip="Jump to a recently visited folder" />
+                <Button Grid.Column="2"
+                        Style="{StaticResource CompactButton}"
+                        Content="{Binding CurrentFolderFavoriteIcon, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Foreground="{Binding CurrentFolderFavoriteBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Height="22"
+                        Width="24"
+                        Padding="0"
+                        Margin="4,0,0,0"
+                        FontSize="12"
+                        Click="ToggleFavoriteCurrentFolder_Click"
+                        ToolTip="Pin / unpin current folder in Favorites" />
+              </Grid>
+            </Border>
+
+            <TreeView x:Name="FolderTree"
+                      Grid.Row="1"
+                      ItemsSource="{Binding FolderNodes, RelativeSource={RelativeSource AncestorType=Window}}"
+                      ItemTemplate="{StaticResource FolderNodeTemplate}"
+                      ItemContainerStyle="{StaticResource BrowserTreeItem}"
+                      SelectedItemChanged="FolderTree_SelectedItemChanged"
+                      TreeViewItem.Expanded="FolderTreeItem_Expanded"
+                      Background="{Binding BottomBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                      Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderThickness="0"
+                      Padding="4"
+                      ScrollViewer.CanContentScroll="False"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+          </Grid>
+        </Border>
+
+        <GridSplitter Grid.Column="1"
+                      Style="{StaticResource BrowserVerticalSplitter}"
+                      Width="8"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Stretch"
+                      ResizeDirection="Columns"
+                      ResizeBehavior="PreviousAndNext"
+                      ShowsPreview="False" />
+
+        <!-- MIDDLE: SEARCH/RECURSIVE BAR + METADATA FILE LIST -->
+        <Border Grid.Column="2"
+                BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                BorderThickness="1"
+                Background="{Binding BottomBarBackground, RelativeSource={RelativeSource AncestorType=Window}}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- BROWSER TOOLBAR -->
+            <Border Grid.Row="0"
+                    Padding="8,5"
+                    Background="{Binding TopBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                    BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                    BorderThickness="0,0,0,1">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Grid Grid.Column="0">
+                  <TextBox x:Name="BrowserSearchBox"
+                           Style="{StaticResource ThemedTextBox}"
+                           Text="{Binding SearchQuery, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged}"
+                           Padding="6,3,24,3"
+                           ToolTip="Filter across filename &amp; ALL metadata tags (e.g. lossless, dry, sdr:29, key:Bm) (Ctrl+F)" />
+                  <TextBlock Text="Filter filename or any tag (e.g. lossless, dry, sdr:29, Bm)... (Ctrl+F)"
+                             Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                             FontSize="11.5"
+                             Margin="8,0,24,0"
+                             VerticalAlignment="Center"
+                             IsHitTestVisible="False"
+                             Visibility="{Binding SearchPlaceholderVisibility, RelativeSource={RelativeSource AncestorType=Window}}" />
+                  <Button Content="×"
+                          Click="ClearSearch_Click"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Center"
+                          Width="20"
+                          Height="20"
+                          Margin="0,0,2,0"
+                          FontSize="12"
+                          Background="Transparent"
+                          BorderThickness="0"
+                          Visibility="{Binding ClearSearchVisibility, RelativeSource={RelativeSource AncestorType=Window}}" />
+                </Grid>
+
+                <CheckBox Grid.Column="1"
+                          Content="Subfolders"
+                          IsChecked="{Binding IncludeSubfolders, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                          Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                          FontSize="11.5"
+                          VerticalAlignment="Center"
+                          Margin="10,0,8,0"
+                          ToolTip="Recursively list audio files from all subfolders" />
+
+                <Button Grid.Column="2"
+                        Style="{StaticResource CompactButton}"
+                        Content="Refresh"
+                        Click="RefreshBrowser_Click"
+                        Margin="0,0,8,0" />
+
+                <TextBlock Grid.Column="3"
+                           Text="{Binding BrowserStatusText, RelativeSource={RelativeSource AncestorType=Window}}"
+                           Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                           FontFamily="Consolas"
+                           FontSize="11"
+                           VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+
+            <!-- ARCHIVE NAVIGATION BANNER (shown when browsing inside a ZIP / RAR / 7z archive) -->
+            <Border Grid.Row="1"
+                    Padding="8,4"
+                    Background="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                    BorderBrush="{StaticResource AccentBrush}"
+                    BorderThickness="0,0,0,1"
+                    Visibility="{Binding ArchiveBannerVisibility, RelativeSource={RelativeSource AncestorType=Window}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button Style="{StaticResource CompactButton}"
+                        Content="← Back"
+                        Height="20"
+                        Padding="6,0"
+                        Margin="0,0,8,0"
+                        FontSize="10.5"
+                        Click="ExitArchiveView_Click"
+                        ToolTip="Return to parent folder" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding ArchiveBannerText, RelativeSource={RelativeSource AncestorType=Window}}"
+                           Foreground="{StaticResource AccentBrush}"
+                           FontFamily="Consolas"
+                           FontSize="11"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+              </Grid>
+            </Border>
+
+            <!-- FILE LISTVIEW -->
+            <ListView x:Name="BrowserFileList"
+                      Grid.Row="2"
+                      SelectionMode="Extended"
+                      ItemsSource="{Binding BrowserFiles, RelativeSource={RelativeSource AncestorType=Window}}"
+                      SelectionChanged="BrowserFileList_SelectionChanged"
+                      MouseDoubleClick="BrowserFileList_MouseDoubleClick"
+                      PreviewMouseLeftButtonDown="BrowserFileList_PreviewMouseLeftButtonDown"
+                      PreviewMouseRightButtonDown="BrowserFileList_PreviewMouseRightButtonDown"
+                      PreviewMouseMove="BrowserFileList_PreviewMouseMove"
+                      GridViewColumnHeader.Click="BrowserFileList_ColumnHeaderClick"
+                      Background="{Binding BottomBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                      Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderThickness="0"
+                      ItemContainerStyle="{StaticResource BrowserListItem}"
+                      ScrollViewer.CanContentScroll="True"
+                      VirtualizingStackPanel.IsVirtualizing="True"
+                      VirtualizingStackPanel.VirtualizationMode="Recycling"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto">
+              <ListView.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Play" Click="ContextPlay_Click" />
+                  <MenuItem Header="Load into Compare Slot A" Click="ContextLoadSlotA_Click" />
+                  <MenuItem Header="Load into Compare Slot B" Click="ContextLoadSlotB_Click" />
+                  <MenuItem Header="Add / Remove Favorite (★)" Click="ContextToggleFavorite_Click" />
+                  <Separator />
+                  <MenuItem Header="Open on YouTube" Click="ContextOpenOnYouTube_Click" />
+                  <Separator />
+                  <MenuItem Header="Copy to folder..." Click="ContextCopyToFolder_Click" />
+                  <MenuItem Header="Move to folder..." Click="ContextMoveToFolder_Click" />
+                  <MenuItem Header="Delete (Recycle Bin)" Click="ContextDelete_Click" />
+                  <Separator />
+                  <MenuItem Header="Reveal in Explorer" Click="ContextRevealInExplorer_Click" />
+                  <MenuItem Header="Copy full path" Click="ContextCopyPath_Click" />
+                </ContextMenu>
+              </ListView.ContextMenu>
+              <ListView.View>
+                <GridView x:Name="BrowserGridView" ColumnHeaderContainerStyle="{StaticResource BrowserColumnHeader}">
+                  <GridView.ColumnHeaderContextMenu>
+                    <ContextMenu x:Name="ColumnHeaderMenu" Opened="ColumnHeaderMenu_Opened" />
+                  </GridView.ColumnHeaderContextMenu>
+                  <GridViewColumn x:Name="NameColumn" Header="Name" Width="220">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                          <Image Source="{Binding FormatIcon}"
+                                 Width="16"
+                                 Height="16"
+                                 Margin="0,0,6,0"
+                                 VerticalAlignment="Center"
+                                 SnapsToDevicePixels="True" />
+                          <TextBlock Text="{Binding Name}"
+                                     Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListViewItem}}"
+                                     VerticalAlignment="Center" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                </GridView>
+              </ListView.View>
+            </ListView>
+          </Grid>
+        </Border>
+
+        <GridSplitter Grid.Column="3"
+                      Style="{StaticResource BrowserVerticalSplitter}"
+                      Width="8"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Stretch"
+                      ResizeDirection="Columns"
+                      ResizeBehavior="PreviousAndNext"
+                      ShowsPreview="False" />
+
+        <!-- RIGHT: TABBED SIDEBAR (INSPECTOR | MARKERS | FAV | BATCH) -->
+        <Border Grid.Column="4"
+                BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                BorderThickness="1"
+                Background="{Binding BottomBarBackground, RelativeSource={RelativeSource AncestorType=Window}}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- SIDEBAR TAB STRIP -->
+            <Border Grid.Row="0"
+                    Background="{Binding TopBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                    BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                    BorderThickness="0,0,0,1">
+              <UniformGrid Columns="4">
+                <Button Style="{StaticResource SidebarTabButton}"
+                        Content="INSPECT"
+                        Click="SelectInspectorTab_Click"
+                        Foreground="{Binding InspectorTabForeground, RelativeSource={RelativeSource AncestorType=Window}}"
+                        BorderBrush="{Binding InspectorTabBorder, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <Button Style="{StaticResource SidebarTabButton}"
+                        Content="{Binding MarkersTabHeader, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Click="SelectMarkersTab_Click"
+                        Foreground="{Binding MarkersTabForeground, RelativeSource={RelativeSource AncestorType=Window}}"
+                        BorderBrush="{Binding MarkersTabBorder, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <Button Style="{StaticResource SidebarTabButton}"
+                        Content="{Binding FavoritesTabHeader, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Click="SelectFavoritesTab_Click"
+                        Foreground="{Binding FavoritesTabForeground, RelativeSource={RelativeSource AncestorType=Window}}"
+                        BorderBrush="{Binding FavoritesTabBorder, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <Button Style="{StaticResource SidebarTabButton}"
+                        Content="{Binding BatchTabHeader, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Click="SelectBatchTab_Click"
+                        Foreground="{Binding BatchTabForeground, RelativeSource={RelativeSource AncestorType=Window}}"
+                        BorderBrush="{Binding BatchTabBorder, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </UniformGrid>
+            </Border>
+
+            <!-- TAB 0: INSPECTOR -->
+            <ScrollViewer Grid.Row="1"
+                          Visibility="{Binding InspectorTabVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Padding="12,8,10,10">
+              <StackPanel>
+                <TextBlock Text="Select an audio file to inspect its properties, loudness metrics, and tags."
+                           Visibility="{Binding InspectorEmptyVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                           Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                           FontSize="12"
+                           TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding TrackDetails, RelativeSource={RelativeSource AncestorType=Window}}"
+                              Visibility="{Binding InspectorItemsVisibility, RelativeSource={RelativeSource AncestorType=Window}}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="96" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Label}"
+                                   Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                   FontSize="11"
+                                   VerticalAlignment="Top" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Value}"
+                                   Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                   FontSize="11.5"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Top" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+
+            <!-- TAB 1: MARKERS -->
+            <Grid Grid.Row="1"
+                  Visibility="{Binding MarkersTabVisibility, RelativeSource={RelativeSource AncestorType=Window}}">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+
+              <Border Padding="8,6"
+                      BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderThickness="0,0,0,1">
+                <WrapPanel Orientation="Horizontal">
+                  <Button Style="{StaticResource AccentCompactButton}" Content="+ Add (M)" Click="AddMarker_Click" Margin="0,0,4,4" />
+                  <Button Style="{StaticResource CompactButton}" Content="[ Prev" Click="PrevMarker_Click" Margin="0,0,4,4" />
+                  <Button Style="{StaticResource CompactButton}" Content="Next ]" Click="NextMarker_Click" Margin="0,0,4,4" />
+                  <Button Style="{StaticResource CompactButton}" Content="Export Slices" Click="ExportAllMarkerSlices_Click" Margin="0,0,4,4" ToolTip="Export all marker-delimited slices as numbered WAV files into a folder" />
+                  <Button Style="{StaticResource CompactButton}" Content="Clear" Click="ClearMarkers_Click" Margin="0,0,0,4" />
+                </WrapPanel>
+              </Border>
+
+              <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="8,6">
+                <StackPanel>
+                  <TextBlock Text="No markers yet. Press M while playing to drop a cue marker, or open a WAV with embedded cue chunks."
+                             Visibility="{Binding MarkersEmptyVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                             Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                             FontSize="11.5"
+                             TextWrapping="Wrap"
+                             Margin="2,4" />
+                  <ItemsControl ItemsSource="{Binding Markers, RelativeSource={RelativeSource AncestorType=Window}}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Margin="0,0,0,5"
+                                Padding="6,5"
+                                CornerRadius="3"
+                                Background="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                                BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                BorderThickness="1">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="22" />
+                              <ColumnDefinition Width="Auto" />
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="Auto" />
+                              <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0"
+                                    Width="18"
+                                    Height="18"
+                                    CornerRadius="2"
+                                    Background="#D0E078"
+                                    VerticalAlignment="Center"
+                                    Cursor="Hand"
+                                    MouseLeftButtonDown="MarkerItemJump_MouseDown">
+                              <TextBlock Text="{Binding ShortcutHint}"
+                                         Foreground="#14171C"
+                                         FontFamily="Consolas"
+                                         FontSize="10.5"
+                                         FontWeight="Bold"
+                                         HorizontalAlignment="Center"
+                                         VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding TimeText}"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       FontFamily="Consolas"
+                                       FontSize="11"
+                                       Margin="6,0,6,0"
+                                       VerticalAlignment="Center"
+                                       Cursor="Hand"
+                                       MouseLeftButtonDown="MarkerItemJump_MouseDown" />
+                            <TextBox Grid.Column="2"
+                                     Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ThemedTextBox}"
+                                     FontSize="11"
+                                     Padding="4,1"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     LostFocus="MarkerName_LostFocus"
+                                     KeyDown="MarkerName_KeyDown" />
+                            <Button Grid.Column="3"
+                                    Style="{StaticResource CompactButton}"
+                                    Content="Sel"
+                                    Height="20"
+                                    Padding="5,0"
+                                    Margin="4,0,3,0"
+                                    FontSize="10"
+                                    ToolTip="Select from this marker to next marker"
+                                    Click="SelectMarkerSpan_Click" />
+                            <Button Grid.Column="4"
+                                    Style="{StaticResource CompactButton}"
+                                    Content="×"
+                                    Height="20"
+                                    Padding="5,0"
+                                    FontSize="11"
+                                    ToolTip="Delete marker"
+                                    Click="DeleteMarker_Click" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+
+              <Border Grid.Row="2"
+                      Padding="8,5"
+                      BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderThickness="0,1,0,0">
+                <TextBlock Text="Shortcuts: M add · [ / ] prev/next · 1–9 jump"
+                           Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                           FontSize="10.5" />
+              </Border>
+            </Grid>
+
+            <!-- TAB 2: FAVORITES / BOOKMARKS -->
+            <Grid Grid.Row="1"
+                  Visibility="{Binding FavoritesTabVisibility, RelativeSource={RelativeSource AncestorType=Window}}">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+
+              <Border Padding="8,6"
+                      BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderThickness="0,0,0,1">
+                <StackPanel Orientation="Horizontal">
+                  <Button Style="{StaticResource AccentCompactButton}" Content="+ Folder" Click="ToggleFavoriteCurrentFolder_Click" Margin="0,0,6,0" ToolTip="Bookmark currently browsed folder" />
+                  <Button Style="{StaticResource CompactButton}" Content="+ Current Track" Click="ToggleFavoriteCurrentTrack_Click" ToolTip="Bookmark currently loaded track" />
+                </StackPanel>
+              </Border>
+
+              <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="8,6">
+                <StackPanel>
+                  <TextBlock Text="Bookmark your most-used sample folders and favorite tracks here for instant 1-click access."
+                             Visibility="{Binding FavoritesEmptyVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                             Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                             FontSize="11.5"
+                             TextWrapping="Wrap"
+                             Margin="2,4" />
+
+                  <TextBlock Text="FOLDERS"
+                             Visibility="{Binding FavoriteFoldersHeaderVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                             Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                             FontSize="9.5"
+                             FontWeight="Bold"
+                             Margin="2,2,0,4" />
+                  <ItemsControl ItemsSource="{Binding FavoriteFolders, RelativeSource={RelativeSource AncestorType=Window}}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Margin="0,0,0,4"
+                                Padding="6,4"
+                                CornerRadius="3"
+                                Background="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                                BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                BorderThickness="1"
+                                ToolTip="{Binding FullPath}">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Cursor="Hand" Background="Transparent" Margin="0,0,6,0" MouseLeftButtonDown="FavoriteFolderOpen_MouseDown">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                              </Grid.ColumnDefinitions>
+                              <TextBlock Grid.Column="0" Text="★" Foreground="{StaticResource AccentBrush}" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            </Grid>
+                            <Button Grid.Column="1" Style="{StaticResource CompactButton}" Content="×" Height="18" Padding="5,0" FontSize="10" Click="RemoveFavoriteFolder_Click" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <TextBlock Text="FILES"
+                             Visibility="{Binding FavoriteFilesHeaderVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                             Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                             FontSize="9.5"
+                             FontWeight="Bold"
+                             Margin="2,8,0,4" />
+                  <ItemsControl ItemsSource="{Binding FavoriteFiles, RelativeSource={RelativeSource AncestorType=Window}}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Margin="0,0,0,4"
+                                Padding="6,4"
+                                CornerRadius="3"
+                                Background="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                                BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                BorderThickness="1"
+                                ToolTip="{Binding FullPath}">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Cursor="Hand" Background="Transparent" Margin="0,0,6,0" MouseLeftButtonDown="FavoriteFilePlay_MouseDown">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                              </Grid.ColumnDefinitions>
+                              <TextBlock Grid.Column="0" Text="♪" Foreground="{StaticResource AccentBrush}" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            </Grid>
+                            <Button Grid.Column="1" Style="{StaticResource CompactButton}" Content="×" Height="18" Padding="5,0" FontSize="10" Click="RemoveFavoriteFile_Click" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+
+            <!-- TAB 3: BATCH TARGETS -->
+            <Grid Grid.Row="1"
+                  Visibility="{Binding BatchTabVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                  AllowDrop="True"
+                  DragOver="BatchPanel_DragOver"
+                  Drop="BatchPanel_Drop">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+
+              <Border Padding="8,6"
+                      BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderThickness="0,0,0,1">
+                <StackPanel Orientation="Horizontal">
+                  <Button Style="{StaticResource AccentCompactButton}" Content="+ Add Folder" Click="AddBatchTarget_Click" Margin="0,0,6,0" />
+                  <Button Style="{StaticResource CompactButton}" Content="+ Current" Click="AddCurrentFolderAsBatchTarget_Click" ToolTip="Pin currently browsed folder as a batch target" />
+                </StackPanel>
+              </Border>
+
+              <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="8,6">
+                <StackPanel>
+                  <TextBlock Text="Pin destination folders here to quickly Copy or Move selected files—or drag files / WAV slices directly onto any target."
+                             Visibility="{Binding BatchEmptyVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                             Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                             FontSize="11.5"
+                             TextWrapping="Wrap"
+                             Margin="2,4" />
+                  <ItemsControl ItemsSource="{Binding BatchTargets, RelativeSource={RelativeSource AncestorType=Window}}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Margin="0,0,0,6"
+                                Padding="8,6"
+                                CornerRadius="3"
+                                AllowDrop="True"
+                                DragOver="BatchTargetCard_DragOver"
+                                Drop="BatchTargetCard_Drop"
+                                Background="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                                BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                BorderThickness="1"
+                                ToolTip="{Binding FolderPath}">
+                          <Grid>
+                            <Grid.RowDefinitions>
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,5">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                              </Grid.ColumnDefinitions>
+                              <StackPanel>
+                                <TextBlock Text="{Binding Name}"
+                                           Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding FolderPath}"
+                                           Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                           FontSize="10"
+                                           TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                              <Button Grid.Column="1"
+                                      Style="{StaticResource CompactButton}"
+                                      Content="×"
+                                      Height="20"
+                                      Padding="5,0"
+                                      VerticalAlignment="Top"
+                                      Click="RemoveBatchTarget_Click"
+                                      ToolTip="Remove target" />
+                            </Grid>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal">
+                              <Button Style="{StaticResource CompactButton}" Content="Copy" Height="22" Margin="0,0,5,0" Click="BatchCopy_Click" ToolTip="Copy selected file(s) to this folder" />
+                              <Button Style="{StaticResource CompactButton}" Content="Move" Height="22" Margin="0,0,5,0" Click="BatchMove_Click" ToolTip="Move selected file(s) to this folder" />
+                              <Button Style="{StaticResource CompactButton}" Content="Open" Height="22" Click="BatchOpen_Click" ToolTip="Open folder in Explorer" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+
+              <Border Grid.Row="2"
+                      Padding="8,5"
+                      BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderThickness="0,1,0,0">
+                <TextBlock Text="{Binding BatchStatusText, RelativeSource={RelativeSource AncestorType=Window}}"
+                           Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                           FontSize="10.5"
+                           TextTrimming="CharacterEllipsis" />
+              </Border>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+
+    <!-- BOTTOM TRANSPORT + PITCH/SPEED + VOLUME -->
+    <Border x:Name="BottomControlsBar" Grid.Row="4" Padding="16,10" Background="{Binding BottomBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+            BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}" BorderThickness="0,1,0,0">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <!-- TRANSPORT BUTTONS -->
+        <StackPanel Orientation="Horizontal">
+          <Button Style="{StaticResource MediaButton}" Content="&#xE777;" Click="Restart_Click" ToolTip="Restart" />
+          <Button Style="{StaticResource MediaButton}" Content="&#xE892;" Click="PreviousTrack_Click" ToolTip="Previous track" />
+          <Button Style="{StaticResource MediaButton}" Content="{Binding PlayButtonIcon, RelativeSource={RelativeSource AncestorType=Window}}" Click="PlayPause_Click" ToolTip="Play/Pause (Space)" />
+          <Button Style="{StaticResource MediaButton}" Content="&#xE893;" Click="NextTrack_Click" ToolTip="Next track" />
+          <Button Style="{StaticResource MediaButton}" Content="&#xE71A;" Click="Stop_Click" ToolTip="Stop" />
+          <Button Style="{StaticResource MediaButton}"
+                  Content="{Binding PlaybackOrderIcon, RelativeSource={RelativeSource AncestorType=Window}}"
+                  Click="TogglePlaybackOrder_Click"
+                  ToolTip="{Binding PlaybackOrderToolTip, RelativeSource={RelativeSource AncestorType=Window}}" />
+        </StackPanel>
+
+        <!-- TIME READOUT -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="14,0" VerticalAlignment="Center">
+          <TextBlock Text="{Binding CurrentTime, RelativeSource={RelativeSource AncestorType=Window}}"
+                     Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     FontFamily="Consolas"
+                     FontSize="18"
+                     VerticalAlignment="Center" />
+          <TextBlock Text=" / "
+                     Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     FontFamily="Consolas"
+                     FontSize="13"
+                     VerticalAlignment="Center"
+                     Margin="4,2,4,0" />
+          <TextBlock Text="{Binding TotalTime, RelativeSource={RelativeSource AncestorType=Window}}"
+                     Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     FontFamily="Consolas"
+                     FontSize="13"
+                     VerticalAlignment="Center"
+                     Margin="0,2,0,0" />
+        </StackPanel>
+
+        <!-- PITCH / SPEED (VARISPEED + TEMPO-LOCK + CENTS) -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+          <TextBlock Text="PITCH"
+                     Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     FontSize="10"
+                     FontWeight="Bold"
+                     VerticalAlignment="Center"
+                     Margin="0,0,6,0" />
+          <CheckBox Content="Lock"
+                    IsChecked="{Binding TempoLock, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                    Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                    FontSize="11"
+                    VerticalAlignment="Center"
+                    Margin="0,0,6,0"
+                    ToolTip="Tempo-Lock (Rubber Band R3 Finer): keep original tempo while shifting pitch" />
+          <CheckBox Content="Formant"
+                    IsChecked="{Binding PreserveFormants, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                    Visibility="{Binding FormantToggleVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                    Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                    FontSize="11"
+                    VerticalAlignment="Center"
+                    Margin="0,0,6,0"
+                    ToolTip="Preserve vocal formants (ideal for acapellas/vocals; uncheck for transparent instrumentals)" />
+          <Border Width="1"
+                  Height="18"
+                  Background="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                  VerticalAlignment="Center"
+                  Margin="2,0,8,0" />
+          <Button Style="{StaticResource CompactButton}" Content="-" Width="20" Height="22" Padding="0" Click="PitchDown_Click" ToolTip="-1 semitone" />
+          <Slider Width="92"
+                  Minimum="-12"
+                  Maximum="12"
+                  Value="{Binding PitchSemitones, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                  SmallChange="0.5"
+                  LargeChange="1"
+                  IsSnapToTickEnabled="False"
+                  VerticalAlignment="Center"
+                  Margin="5,0"
+                  ToolTip="Pitch &amp; playback rate (-12 to +12 semitones). Enable 'Lock' to keep tempo fixed." />
+          <Button Style="{StaticResource CompactButton}" Content="+" Width="20" Height="22" Padding="0" Click="PitchUp_Click" ToolTip="+1 semitone" />
+          <Button Style="{StaticResource CompactButton}"
+                  Content="{Binding PitchDisplayText, RelativeSource={RelativeSource AncestorType=Window}}"
+                  FontFamily="Consolas"
+                  FontSize="10.5"
+                  MinWidth="88"
+                  Height="24"
+                  Margin="5,0,0,0"
+                  Click="ResetPitch_Click"
+                  MouseWheel="PitchCents_MouseWheel"
+                  ToolTip="Click to reset pitch &amp; cents to 0 · Scroll mouse wheel to fine-tune by ±1 cent (Shift+Wheel: ±5 cents)" />
+          <Border Width="1"
+                  Height="18"
+                  Background="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                  VerticalAlignment="Center"
+                  Margin="8,0,8,0" />
+          <TextBlock Text="FINE"
+                     Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     FontSize="9.5"
+                     FontWeight="Bold"
+                     VerticalAlignment="Center"
+                     Margin="0,0,5,0" />
+          <controls:RotaryKnobControl Width="28"
+                                      Height="28"
+                                      Minimum="-50"
+                                      Maximum="50"
+                                      DefaultValue="0"
+                                      Step="1"
+                                      CoarseStep="5"
+                                      IsBipolar="True"
+                                      Value="{Binding PitchCents, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                                      IsDarkTheme="{Binding IsDarkTheme, RelativeSource={RelativeSource AncestorType=Window}}"
+                                      VerticalAlignment="Center"
+                                      ToolTip="Fine Pitch (-50 to +50 cents) · Drag up/down to turn (Shift: ultra-fine) · Wheel: ±1 ct · Double-click or Right-click: reset" />
+          <TextBlock Text="{Binding PitchCentsText, RelativeSource={RelativeSource AncestorType=Window}}"
+                     Foreground="{Binding PitchCentsBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                     FontFamily="Consolas"
+                     FontSize="10.5"
+                     FontWeight="SemiBold"
+                     MinWidth="34"
+                     TextAlignment="Left"
+                     VerticalAlignment="Center"
+                     Margin="4,0,0,0"
+                     Cursor="Hand"
+                     MouseLeftButtonDown="ResetCents_MouseLeftButtonDown"
+                     MouseWheel="PitchCents_MouseWheel"
+                     ToolTip="Fine pitch in cents · Click to reset to 0ct · Scroll wheel for ±1 ct (Shift: ±5 ct)" />
+        </StackPanel>
+
+        <!-- MONITOR / NORMALIZE / OUTPUT DEVICE + VOLUME -->
+        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Style="{StaticResource CompactButton}"
+                  Content="{Binding AutoNormalizeButtonText, RelativeSource={RelativeSource AncestorType=Window}}"
+                  BorderBrush="{Binding AutoNormalizeBorder, RelativeSource={RelativeSource AncestorType=Window}}"
+                  Height="24"
+                  Padding="6,0"
+                  Margin="0,0,5,0"
+                  FontFamily="Consolas"
+                  FontSize="10"
+                  Click="ToggleAutoNormalize_Click"
+                  ToolTip="Auto-Normalize / Loudness-Matched Playback (-14 LUFS) — matches volume between tracks &amp; A/B slots (Shortcut: N)" />
+          <Grid Margin="0,0,8,0">
+            <Button x:Name="AudioMonitorButton"
+                    Style="{StaticResource CompactButton}"
+                    BorderBrush="{Binding MonitorButtonBorder, RelativeSource={RelativeSource AncestorType=Window}}"
+                    Height="24"
+                    Padding="7,0"
+                    FontFamily="Consolas"
+                    FontSize="10"
+                    Click="ToggleAudioMonitorPopup_Click"
+                    ToolTip="{Binding MonitorButtonToolTip, RelativeSource={RelativeSource AncestorType=Window}}">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="MONITOR:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,4,0" />
+                <controls:MonitorModeIconControl Mode="{Binding CurrentMonitorMode, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                 Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                 Visibility="{Binding MonitorIconVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                 VerticalAlignment="Center" />
+                <TextBlock Text="{Binding MonitorShortText, RelativeSource={RelativeSource AncestorType=Window}}"
+                           Visibility="{Binding MonitorShortTextVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="·DIM"
+                           Visibility="{Binding DimBadgeVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                           Foreground="{StaticResource AccentBrush}"
+                           FontWeight="Bold"
+                           Margin="3,0,0,0"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Popup x:Name="AudioMonitorPopup"
+                   PlacementTarget="{Binding ElementName=AudioMonitorButton}"
+                   Placement="Top"
+                   HorizontalOffset="-190"
+                   StaysOpen="False"
+                   AllowsTransparency="True">
+              <Border Background="{Binding TopBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                      BorderBrush="{StaticResource AccentBrush}"
+                      BorderThickness="1"
+                      CornerRadius="4"
+                      Padding="14,12"
+                      Width="330">
+                <StackPanel>
+                  <TextBlock Text="MONITORING"
+                             Foreground="{StaticResource AccentBrush}"
+                             FontSize="10"
+                             FontWeight="Bold"
+                             Margin="0,0,0,6" />
+                  <UniformGrid Columns="4" Margin="0,0,0,6">
+                    <Button Style="{StaticResource CompactButton}" Margin="0,0,4,4" Padding="4,2" Click="SetMonitorMode_Click" Tag="Stereo">
+                      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <controls:MonitorModeIconControl Mode="Stereo" Width="14" Height="11" Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Stereo" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource CompactButton}" Margin="0,0,4,4" Padding="4,2" Click="SetMonitorMode_Click" Tag="Mono">
+                      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <controls:MonitorModeIconControl Mode="Mono" Width="14" Height="11" Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Mono" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource CompactButton}" Margin="0,0,4,4" Padding="4,2" Click="SetMonitorMode_Click" Tag="Mid">
+                      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <controls:MonitorModeIconControl Mode="Mid" Width="14" Height="11" Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Mid" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource CompactButton}" Margin="0,0,0,4" Padding="4,2" Click="SetMonitorMode_Click" Tag="Side">
+                      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <controls:MonitorModeIconControl Mode="Side" Width="14" Height="11" Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Side" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource CompactButton}" Content="Left" Margin="0,0,4,0" Click="SetMonitorMode_Click" Tag="LeftOnly" />
+                    <Button Style="{StaticResource CompactButton}" Content="Right" Margin="0,0,4,0" Click="SetMonitorMode_Click" Tag="RightOnly" />
+                    <Button Style="{StaticResource CompactButton}" Margin="0,0,4,0" Padding="4,2" Click="SetMonitorMode_Click" Tag="SwapLR">
+                      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <controls:MonitorModeIconControl Mode="SwapLR" Width="13" Height="11" Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Swap" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource CompactButton}" Content="Reset Ch" Click="ResetChannelMask_Click" ToolTip="Unmute / unsolo all multichannel VU channels" />
+                  </UniformGrid>
+                  <StackPanel Orientation="Horizontal" Margin="0,4,0,10">
+                    <CheckBox Content="Dim (-12 dB)"
+                              IsChecked="{Binding DimEnabled, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                              FontSize="11"
+                              Margin="0,0,14,0" />
+                    <CheckBox Content="Auto-Normalize (-14 LUFS)"
+                              IsChecked="{Binding AutoNormalizeEnabled, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                              FontSize="11" />
+                  </StackPanel>
+
+                  <Border Height="1" Background="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,0,10" />
+
+                  <TextBlock Text="AUDIO OUTPUT DEVICE (WASAPI)"
+                             Foreground="{StaticResource AccentBrush}"
+                             FontSize="10"
+                             FontWeight="Bold"
+                             Margin="0,0,0,6" />
+                  <UniformGrid Columns="3" Margin="0,0,0,8">
+                    <Button Style="{StaticResource CompactButton}" Content="WASAPI Shared" FontSize="10" Margin="0,0,4,0" Click="SetOutputMode_Click" Tag="WasapiShared" />
+                    <Button Style="{StaticResource CompactButton}" Content="WASAPI Excl." FontSize="10" Margin="0,0,4,0" Click="SetOutputMode_Click" Tag="WasapiExclusive" />
+                    <Button Style="{StaticResource CompactButton}" Content="WaveOut" FontSize="10" Click="SetOutputMode_Click" Tag="WaveOut" />
+                  </UniformGrid>
+                  <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="AudioOutputDeviceCombo"
+                              ItemsSource="{Binding AudioOutputDevices, RelativeSource={RelativeSource AncestorType=Window}}"
+                              SelectedItem="{Binding SelectedAudioOutputDevice, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                              FontSize="11"
+                              Height="24" />
+                    <Button Grid.Column="1"
+                            Style="{StaticResource CompactButton}"
+                            Content="↻"
+                            Width="26"
+                            Height="24"
+                            Margin="5,0,0,0"
+                            Click="RefreshAudioDevices_Click"
+                            ToolTip="Refresh Windows audio output devices" />
+                  </Grid>
+                  <TextBlock Text="{Binding ActiveAudioOutputText, RelativeSource={RelativeSource AncestorType=Window}}"
+                             Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                             FontFamily="Consolas"
+                             FontSize="10"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+            </Popup>
+          </Grid>
+          <Button Style="{StaticResource FlatIconButton}"
+                  Content="{Binding VolumeIcon, RelativeSource={RelativeSource AncestorType=Window}}"
+                  Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                  Click="ToggleMute_Click"
+                  ToolTip="{Binding VolumeToolTip, RelativeSource={RelativeSource AncestorType=Window}}"
+                  Margin="0,0,6,0" />
+          <Grid Width="96"
+                Height="20"
+                VerticalAlignment="Center"
+                Cursor="Hand"
+                MouseDown="VolumeBar_MouseDown"
+                MouseMove="VolumeBar_MouseMove"
+                MouseWheel="VolumeBar_MouseWheel">
+            <Border Background="{Binding WaveShellBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                    BorderBrush="{Binding BrowserDividerBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                    BorderThickness="1"
+                    CornerRadius="3" />
+            <Border Margin="1"
+                    MaxWidth="94"
+                    HorizontalAlignment="Left"
+                    Width="{Binding VolumeFillWidth, RelativeSource={RelativeSource AncestorType=Window}}"
+                    ClipToBounds="True"
+                    CornerRadius="2">
+              <Rectangle Width="94"
+                         HorizontalAlignment="Left"
+                         Fill="{Binding VolumeFillBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </Border>
+            <TextBlock Text="{Binding VolumePercentText, RelativeSource={RelativeSource AncestorType=Window}}"
+                       Foreground="#EEF2F6"
+                       FontFamily="Consolas"
+                       FontWeight="SemiBold"
+                       FontSize="10.5"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+          </Grid>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- DRAG & DROP OVERLAY (WAVEFORM SECTION ONLY) -->
+    <Border x:Name="DragDropOverlay"
+            Grid.Row="1"
+            Margin="8,8,8,6"
+            Visibility="Collapsed"
+            Background="#CC0F1115"
+            BorderBrush="{StaticResource AccentBrush}"
+            BorderThickness="2"
+            CornerRadius="3"
+            Panel.ZIndex="20"
+            IsHitTestVisible="False">
+      <Grid>
+        <Border Padding="22,14"
+                CornerRadius="6"
+                Background="{Binding TopBarBackground, RelativeSource={RelativeSource AncestorType=Window}}"
+                BorderBrush="{StaticResource AccentBrush}"
+                BorderThickness="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+          <StackPanel HorizontalAlignment="Center">
+            <TextBlock Text="&#xE8E5;"
+                       FontFamily="Segoe MDL2 Assets"
+                       Foreground="{StaticResource AccentBrush}"
+                       FontSize="26"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,6" />
+            <TextBlock Text="Drop audio file here to play"
+                       Foreground="{Binding PrimaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="Or drop directly onto A / B above to compare tracks"
+                       Foreground="{Binding SecondaryText, RelativeSource={RelativeSource AncestorType=Window}}"
+                       FontSize="12"
+                       HorizontalAlignment="Center"
+                       Margin="0,4,0,0" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
