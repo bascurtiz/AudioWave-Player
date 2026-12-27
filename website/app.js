@@ -411,21 +411,21 @@
     const viewSpan = 1 / state.zoom;
     const viewEnd = Math.min(1, state.viewStart + viewSpan);
 
-    // Background
-    mainCtx.fillStyle = isDark ? "#0d0f13" : "#e5eaf0";
+    // Background (exact WaveformControl.cs _darkBackground / _lightBackground)
+    mainCtx.fillStyle = isDark ? "#121418" : "#F6F7F9";
     mainCtx.fillRect(0, 0, w, h);
 
-    // Ruler bar
-    mainCtx.fillStyle = isDark ? "#1d2026" : "#f4f6f8";
+    // Ruler bar (exact WaveformControl.cs _darkRulerBg / _lightRulerBg)
+    mainCtx.fillStyle = isDark ? "#1D2026" : "#EAEEF3";
     mainCtx.fillRect(0, 0, w, rulerH);
-    mainCtx.strokeStyle = isDark ? "#2e333e" : "#c8d1dc";
+    mainCtx.strokeStyle = isDark ? "#2E333E" : "#C8D1DC";
     mainCtx.beginPath();
     mainCtx.moveTo(0, rulerH - 0.5);
     mainCtx.lineTo(w, rulerH - 0.5);
     mainCtx.stroke();
 
     // Ruler ticks
-    mainCtx.fillStyle = isDark ? "#8896a8" : "#5a6676";
+    mainCtx.fillStyle = isDark ? "#8A96A6" : "#606C7A";
     mainCtx.font = "10px 'JetBrains Mono', monospace";
     const tickCount = Math.max(5, Math.min(12, Math.floor(w / 85)));
     for (let i = 0; i <= tickCount; i++) {
@@ -440,38 +440,70 @@
       mainCtx.stroke();
     }
 
-    // Spectrogram layer
-    if (state.specMix > 0.01) {
+    // Exact WaveformControl.cs blend & opacity curves for Dark & Light themes
+    const blend = Math.max(0, Math.min(1, state.specMix));
+    const hasSpec = blend > 0.001;
+    const specOpacity = hasSpec
+      ? isDark
+        ? Math.min(1, blend * 1.25)
+        : Math.min(1, Math.pow(blend, 0.55) * 1.15)
+      : 0;
+    const useLightWaveOverSpec = hasSpec && !isDark && specOpacity >= 0.45;
+
+    // 1. Spectrogram layer
+    if (hasSpec) {
       if (state.specCacheDirty || !state.specCacheCanvas) {
         rebuildSpectrogramOffscreen(w, plotH);
       }
       mainCtx.save();
-      mainCtx.globalAlpha = state.specMix;
+      mainCtx.globalAlpha = specOpacity;
       mainCtx.imageSmoothingEnabled = true;
       mainCtx.drawImage(state.specCacheCanvas, 0, plotY, w, plotH);
       mainCtx.restore();
     }
 
-    // Silence highlighting
+    // Silence highlighting (exact WaveformControl.cs blue silence tint + #3C68A0 top indicator bar)
     if (state.showSilence && track.silences.length) {
-      mainCtx.fillStyle = "rgba(255, 122, 61, 0.14)";
       for (const [s0, s1] of track.silences) {
         if (s1 < state.viewStart || s0 > viewEnd) continue;
         const x0 = ((Math.max(s0, state.viewStart) - state.viewStart) / viewSpan) * w;
         const x1 = ((Math.min(s1, viewEnd) - state.viewStart) / viewSpan) * w;
-        mainCtx.fillRect(x0, plotY, Math.max(2, x1 - x0), plotH);
+        const sw = Math.max(2, x1 - x0);
+        mainCtx.fillStyle = isDark || useLightWaveOverSpec
+          ? "rgba(16, 36, 68, 0.28)"
+          : "rgba(60, 104, 160, 0.165)";
+        mainCtx.fillRect(x0, plotY, sw, plotH);
+        mainCtx.fillStyle = "#3C68A0";
+        mainCtx.fillRect(x0, plotY, sw, 2);
       }
     }
 
     // Channel divider
-    mainCtx.fillStyle = isDark ? "#232833" : "#c8d1dc";
+    mainCtx.fillStyle = isDark || useLightWaveOverSpec ? "#232833" : "#DCE0E6";
     mainCtx.fillRect(0, plotY + chH, w, 2);
 
-    // Waveform layer
-    const waveAlpha = Math.max(0.08, 1 - state.specMix * 0.72);
-    if (state.specMix < 0.99) {
+    // 2. Waveform layer (exact WaveformControl.cs colors & opacity)
+    if (blend < 0.999) {
+      const waveOpacity = hasSpec ? Math.min(1, (1 - blend) * 1.45) : 1.0;
+      let baseWaveColor;
+      let playedWaveColor;
+      if (isDark) {
+        baseWaveColor = "#7890A8";
+        playedWaveColor = "#CEE5FA";
+      } else if (useLightWaveOverSpec) {
+        // High-contrast light off-white waveform over dark spectrogram backdrop (matches light-theme GUI!)
+        baseWaveColor = "#B2C0D0";
+        playedWaveColor = "#F5F9FD";
+      } else if (hasSpec) {
+        baseWaveColor = "#445262";
+        playedWaveColor = "#202E40";
+      } else {
+        baseWaveColor = "#5F6D7D";
+        playedWaveColor = "#3C4C5E";
+      }
+
       mainCtx.save();
-      mainCtx.globalAlpha = waveAlpha;
+      mainCtx.globalAlpha = waveOpacity;
       const playX = ((state.progress - state.viewStart) / viewSpan) * w;
 
       for (let ch = 0; ch < 2; ch++) {
@@ -480,7 +512,9 @@
         const ampScale = chH * 0.44;
 
         // Centerline
-        mainCtx.strokeStyle = isDark ? "rgba(180,205,230,0.22)" : "rgba(32,55,84,0.2)";
+        mainCtx.strokeStyle = isDark || useLightWaveOverSpec
+          ? "rgba(180, 205, 230, 0.22)"
+          : "rgba(60, 76, 94, 0.22)";
         mainCtx.beginPath();
         mainCtx.moveTo(0, midY);
         mainCtx.lineTo(w, midY);
@@ -491,24 +525,16 @@
           const p = state.viewStart + (x / w) * viewSpan;
           const idx = Math.min(peaks.count - 1, Math.max(0, Math.floor(p * peaks.count)));
           const barH = Math.max(1, arr[idx] * ampScale);
-          const isPlayed = x <= playX;
-          mainCtx.fillStyle = isPlayed
-            ? isDark
-              ? "#CEE5FA"
-              : "#203754"
-            : isDark
-            ? "#6D85A2"
-            : "#7D92AA";
+          mainCtx.fillStyle = x <= playX ? playedWaveColor : baseWaveColor;
           mainCtx.fillRect(x, midY - barH, step, barH * 2);
         }
       }
       mainCtx.restore();
     }
 
-    // Frequency scale labels on right (when spec is visible)
-    if (state.specMix > 0.08) {
+    // 3. Frequency scale labels on right (exact WaveformControl.cs _freqLabelBg & _freqLabelText)
+    if (hasSpec && blend >= 0.15) {
       const labels = state.linearScale ? ["22k", "15k", "10k", "5k", "0"] : ["20k", "6k", "2k", "500", "20"];
-      mainCtx.fillStyle = isDark ? "rgba(238,242,246,0.72)" : "rgba(24,32,42,0.72)";
       mainCtx.font = "9.5px 'JetBrains Mono', monospace";
       mainCtx.textAlign = "right";
       for (let ch = 0; ch < 2; ch++) {
@@ -516,6 +542,10 @@
         const span = chH - 16;
         labels.forEach((lbl, idx) => {
           const y = top + (idx / (labels.length - 1)) * span;
+          const tw = mainCtx.measureText(lbl).width;
+          mainCtx.fillStyle = "rgba(10, 12, 16, 0.59)";
+          mainCtx.fillRect(w - tw - 9, y - 8.5, tw + 6, 11);
+          mainCtx.fillStyle = "#DAE2EC";
           mainCtx.fillText(lbl, w - 6, y);
         });
       }
