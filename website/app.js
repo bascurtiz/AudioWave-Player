@@ -194,7 +194,7 @@
     dockTab: "inspect",
     specMix: 0.5,
     linearScale: true,
-    showSilence: true,
+    showSilence: false,
     zoom: 1,
     viewStart: 0,
     analyzerIndex: 0,
@@ -206,7 +206,7 @@
     autoNorm: false,
     monitorIndex: 0,
     volume: 80,
-    favorites: new Set(["t1", "t4"]),
+    favorites: new Set(["t4"]),
     markers: [
       { pos: 0.235, label: "Verse 1" },
       { pos: 0.578, label: "Chorus Hook" }
